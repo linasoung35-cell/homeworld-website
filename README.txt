@@ -5,7 +5,7 @@ Verbindliche Hauptdomain:
 https://homeworld.aclclouds.online
 
 Enthaltene Dateien:
-- stellenangebot.html: eigenständige, öffentlich zugängliche Stellenanzeigenseite mit dem Titelzusatz „100 % Homeoffice & Teilzeit“.
+- stellenangebot.html: eigenständige, öffentlich zugängliche Stellenanzeigenseite.
 - jobs.xml: RSS-2.0-Feed mit dem Stellenangebot.
 
 Vorgesehene Zieladressen:
