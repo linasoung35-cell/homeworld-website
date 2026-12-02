@@ -1,0 +1,11 @@
+name = "homeworld-jobs"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-02"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "homeworld-jobs-db"
+database_id = "CREATE_D1_DATABASE_AND_REPLACE_WITH_ID"
+
+[vars]
+# Set ADMIN_PASSWORD and SESSION_SECRET as encrypted Pages environment variables in Cloudflare.
