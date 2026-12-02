@@ -1,4 +1,4 @@
-import {isAdmin} from "../../../_lib/auth.js";
+import {isAdmin} from "../../_lib/auth.js";
 const json=(d,s=200)=>new Response(JSON.stringify(d),{status:s,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 async function auth(c){return await isAdmin(c.request,c.env.SESSION_SECRET);}
 export async function onRequestGet(c){if(!await auth(c))return json({error:"Nicht angemeldet."},401);if(!c.env.DB)return json({error:"Datenbank nicht verbunden."},503);const {results}=await c.env.DB.prepare("SELECT * FROM jobs ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END,created_at DESC").all();return json({jobs:results||[]});}
