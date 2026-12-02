@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Sitemap: https://homeworld.aclclouds.online/api/sitemap.xml
