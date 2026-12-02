@@ -1,0 +1,4 @@
+import {makeSession,sessionCookie,clearCookie} from "../../../_lib/auth.js";
+const json=(d,s=200,h={})=>new Response(JSON.stringify(d),{status:s,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...h}});
+export async function onRequestPost({request,env}){if(!env.ADMIN_PASSWORD||!env.SESSION_SECRET)return json({error:"Admin-Zugang ist noch nicht konfiguriert."},503);try{const b=await request.json();if(typeof b.password!=="string"||b.password!==env.ADMIN_PASSWORD)return json({error:"Passwort ist nicht korrekt."},401);const token=await makeSession(env.SESSION_SECRET);return json({ok:true},200,{"Set-Cookie":sessionCookie(token)});}catch{return json({error:"Anmeldung fehlgeschlagen."},400);}}
+export async function onRequestDelete(){return json({ok:true},200,{"Set-Cookie":clearCookie()});}
