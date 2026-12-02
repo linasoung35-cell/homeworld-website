@@ -8,7 +8,7 @@ This branch is prepared for Cloudflare Pages. The existing `main` branch and cur
 2. Select branch `homeworld-jobs-cloudflare` as the production branch.
 3. Build command: leave empty. Build output directory: `.`.
 4. Create a new D1 database named `homeworld-jobs-db`.
-5. In Pages > Settings > Functions, add a D1 binding named `DB` and select that database.
+5. In Pages > Settings > Bindings, add a D1 binding named `DB` and select that database.
 6. Open the D1 database SQL console and run the contents of `migrations/0001_init.sql`.
 7. Add encrypted Pages environment variables `ADMIN_PASSWORD` and `SESSION_SECRET` (use a long random secret for SESSION_SECRET). Add them to Production and Preview.
 8. Redeploy after saving the D1 binding and secrets.
