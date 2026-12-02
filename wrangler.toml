@@ -6,6 +6,7 @@ compatibility_date = "2026-12-02"
 binding = "DB"
 database_name = "homeworld-jobs-db"
 database_id = "CREATE_D1_DATABASE_AND_REPLACE_WITH_ID"
+migrations_dir = "migrations"
 
 [vars]
-# Set ADMIN_PASSWORD and SESSION_SECRET as encrypted Pages environment variables in Cloudflare.
+# Configure ADMIN_PASSWORD and SESSION_SECRET as encrypted Pages environment variables in Cloudflare.
