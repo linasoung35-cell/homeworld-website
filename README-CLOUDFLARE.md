@@ -1,32 +1,30 @@
 # HOMEWORLD JOBS – Cloudflare Pages
 
-This branch is prepared for Cloudflare Pages. The existing `main` branch and current HOMEWORLD site are unchanged.
+The production branch is `main` and is connected to the Cloudflare Pages project `homeworld-jobs`.
 
-## Before deployment
+## Cloudflare configuration required
 
-1. Create a Cloudflare Pages project from GitHub repository `linasoung35-cell/homeworld-website`.
-2. Select branch `homeworld-jobs-cloudflare` as the production branch.
-3. Build command: leave empty. Build output directory: `.`.
-4. Create a new D1 database named `homeworld-jobs-db`.
-5. In Pages > Settings > Bindings, add a D1 binding named `DB` and select that database.
-6. Open the D1 database SQL console and run the contents of `migrations/0001_init.sql`.
-7. Add encrypted Pages environment variables `ADMIN_PASSWORD` and `SESSION_SECRET` (use a long random secret for SESSION_SECRET). Add them to Production and Preview.
-8. Redeploy after saving the D1 binding and secrets.
+1. Create a D1 database named `homeworld-jobs-db`.
+2. In the Pages project `homeworld-jobs`, add a D1 database binding named `DB` and select that database.
+3. Run the SQL in `migrations/0001_init.sql` in the D1 database console.
+4. Add encrypted Production secrets/variables named `ADMIN_PASSWORD` and `SESSION_SECRET`. Use a strong private admin password and a separate long random session secret. Never commit either value to Git.
+5. Redeploy after saving the binding and secrets.
 
 ## Routes
 
-- `/` – public job search and free job submission
+- `/` – public job search, free job submission, and aggregate page-view counter
 - `/stellenangebot/{id}` – public job detail page with JobPosting structured data
 - `/admin.html` – protected admin login and moderation
 - `/api/jobs` – public approved jobs and pending job submissions
 - `/api/admin/login` – admin login/logout
 - `/api/admin/jobs` – protected moderation API
+- `/api/visitor-count` – aggregate page-view counter (uses the D1 `site_stats` table)
 - `/sitemap.xml` – dynamic sitemap of approved listings
 
 ## Important
 
-- No Netlify services or Netlify credits are required by this branch.
-- The existing production branch `main` has not been changed.
-- The D1 binding, database migration and encrypted secrets must be configured in Cloudflare before API features work.
-- The legal pages are drafts copied/adapted from the existing HOMEWORLD details. Verify the legal operator information and privacy details before public launch.
+- No Netlify services or paid build tools are required.
+- The previous HOMEWORLD shop version is preserved on branch `homeworld-shop-backup-2026-12-02`.
+- The D1 binding, migration, and encrypted secrets must be configured in Cloudflare before dynamic portal features work.
+- The legal pages currently contain inherited draft operator/contact details. Verify all operator, address, register, tax, and contact information, and have the privacy notice checked against the actual configuration before public launch.
 - Application contact is passed to the employer via the published email address or external application URL; this project does not collect applicant CVs or send email notifications.
