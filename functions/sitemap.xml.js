@@ -1,7 +1,7 @@
 const SITE = "https://homeworld-jobs.pages.dev";
 
 export async function onRequestGet({ env }) {
-  const urls = [SITE + "/"];
+  const urls = [SITE + "/", ...["online-angebotsbetreuung", "verkaufsbetreuung-flexibel"].map(slug => SITE + "/stellenangebot/" + slug)];
 
   // Keep the sitemap valid even if the D1 binding is temporarily unavailable.
   // When D1 is connected, include every approved job detail page.
