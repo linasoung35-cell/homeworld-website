@@ -13,11 +13,12 @@ export async function onRequestPatch(c){
     if(b.status&&!allowed.includes(b.status))return json({error:"Ungültiger Status."},400);
     const before=await c.env.DB.prepare("SELECT status FROM jobs WHERE id=?").bind(Number(b.id)).first();
     await c.env.DB.prepare("UPDATE jobs SET status=COALESCE(?,status),title=COALESCE(?,title),company=COALESCE(?,company),location=COALESCE(?,location),employment_type=COALESCE(?,employment_type),workplace=COALESCE(?,workplace),description=COALESCE(?,description),apply_email=COALESCE(?,apply_email),apply_url=COALESCE(?,apply_url) WHERE id=?").bind(b.status||null,b.title?.trim()||null,b.company?.trim()||null,b.location?.trim()||null,b.employmentType||null,b.workplace||null,b.description?.trim()||null,b.email?.trim()||null,b.applyUrl?.trim()||null,Number(b.id)).run();
-    if(before && (before.status==="approved" || b.status==="approved")){
-      await notifyIndexNow([SITE+"/stellenangebot/"+Number(b.id)]);
+    const isApproved = b.status ? b.status === "approved" : before?.status === "approved";
+    if(before && isApproved){
+      await notifyIndexNow([SITE+"/stellenangebot/"+Number(b.id)], c.env, "URL_UPDATED");
     }
     return json({ok:true});
-  }catch{return json({error:"Änderung konnte nicht gespeichert werden."},400);}
+  }catch(error){console.error("Admin job update failed:",error);return json({error:"Änderung konnte nicht gespeichert werden."},400);}
 }
 export async function onRequestDelete(c){
   if(!await auth(c))return json({error:"Nicht angemeldet."},401);
@@ -25,6 +26,6 @@ export async function onRequestDelete(c){
   if(!Number.isInteger(id)||id<1)return json({error:"Ungültige Anzeigen-ID."},400);
   const before=await c.env.DB.prepare("SELECT status FROM jobs WHERE id=?").bind(id).first();
   await c.env.DB.prepare("DELETE FROM jobs WHERE id=?").bind(id).run();
-  if(before?.status==="approved")await notifyIndexNow([SITE+"/stellenangebot/"+id]);
+  if(before?.status==="approved")await notifyIndexNow([SITE+"/stellenangebot/"+id], c.env, "URL_DELETED");
   return json({ok:true});
 }
