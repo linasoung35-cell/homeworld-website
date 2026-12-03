@@ -28,3 +28,9 @@ The production branch is `main` and is connected to the Cloudflare Pages project
 - The D1 binding, migration, and encrypted secrets must be configured in Cloudflare before dynamic portal features work.
 - The legal pages currently contain inherited draft operator/contact details. Verify all operator, address, register, tax, and contact information, and have the privacy notice checked against the actual configuration before public launch.
 - Application contact is passed to the employer via the published email address or external application URL; this project does not collect applicant CVs or send email notifications.
+
+## Google Indexing API
+
+- Add the encrypted Production secret `GOOGLE_SERVICE_ACCOUNT_JSON` in Cloudflare Pages. Its value must be the complete JSON key file for the `homeworld-indexing` service account; never commit the JSON key to Git.
+- Add `homeworld-indexing@homeworld-jobs.iam.gserviceaccount.com` as an owner of the verified `https://homeworld-jobs.pages.dev/` Search Console property.
+- Redeploy after configuring the secret. Approved job URLs are then submitted to Google and IndexNow when approved, updated, or deleted. Google submission requests recrawling and does not guarantee indexing.
