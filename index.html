@@ -21,7 +21,9 @@ header{border-bottom:1px solid var(--line);background:#101218;position:sticky;to
 <section id="stellenangebote"><div class="wrap"><h2 class="section-title">Stellenangebote entdecken</h2><p class="muted">Suchen Sie nach Beruf, Stichwort oder Arbeitsort.</p>
 <div class="search"><div><label for="q">Beruf oder Stichwort</label><input id="q" placeholder="z. B. Kundenservice, Verkäufer"></div><div><label for="loc">Ort oder Region</label><input id="loc" placeholder="z. B. Berlin, deutschlandweit"></div><div><label for="type">Beschäftigungsart</label><select id="type"><option value="">Alle Arten</option><option>Vollzeit</option><option>Teilzeit</option><option>Minijob</option><option>Ausbildung</option><option>Praktikum</option><option>Freelance</option></select></div><div style="display:flex;align-items:end"><button class="btn" id="searchBtn">Suchen</button></div></div>
 <div class="filters"><button class="chip active" data-filter="">Alle</button><button class="chip" data-filter="Homeoffice">Homeoffice</button><button class="chip" data-filter="Vollzeit">Vollzeit</button><button class="chip" data-filter="Teilzeit">Teilzeit</button><button class="chip" data-filter="Minijob">Minijob</button></div>
-<div id="jobList" class="jobs"><p class="muted">Stellenangebote werden geladen …</p></div><p id="jobStatus" class="note" aria-live="polite"></p></div></section>
+<div id="jobList" class="jobs"><p class="muted">Stellenangebote werden geladen …</p></div>
+<p class="note">Direkt zur veröffentlichten Stellenanzeige: <a href="/stellenangebot/1">Nebenjob im Homeoffice – Online-Verkauf und Kundenbetreuung</a></p>
+<p id="jobStatus" class="note" aria-live="polite"></p></div></section>
 <section id="anzeige"><div class="wrap"><h2 class="section-title">Stellenanzeige kostenlos veröffentlichen</h2><p class="muted">Keine Einstellgebühr, kein Abo und keine versteckten Kosten. Jede Anzeige wird vor der Veröffentlichung geprüft.</p>
 <form class="panel" id="jobForm"><div class="formgrid">
 <div class="field"><label for="title">Stellentitel *</label><input id="title" name="title" required maxlength="120" placeholder="z. B. Mitarbeiter/in Kundenservice"></div>
