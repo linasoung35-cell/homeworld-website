@@ -21,6 +21,6 @@ export async function onRequestGet() {
 <h2>Vergütung</h2><p class="fee">${esc(fee)}</p>
 <p></p>
 <p>Interesse? Nutze bitte die Kontaktmöglichkeit auf unserer Website.</p>
-</main></body></html>`;
+</main><div id="job-view-counter" style="margin-top:24px;padding-top:12px;border-top:1px solid #ddd;color:#666;font-size:14px">Aufrufe: <span>…</span></div><script>(async()=>{try{const r=await fetch('/api/visitor-count?page=verkaufsbetreuung-flexibel',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();document.querySelector('#job-view-counter span').textContent=Number(d.count).toLocaleString('de-DE')}catch(e){document.querySelector('#job-view-counter span').textContent='–'}})();</script></body></html>`;
   return new Response(html, {headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=300','x-content-type-options':'nosniff'}});
 }
