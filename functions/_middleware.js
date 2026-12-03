@@ -13,12 +13,14 @@ export async function onRequest(context) {
 
   try {
     const { results = [] } = await context.env.DB
-      .prepare('SELECT id, title, company, location FROM jobs WHERE status = 'approved' ORDER BY created_at DESC LIMIT 100')
+      .prepare("SELECT id, title, company, location FROM jobs WHERE status = 'approved' ORDER BY created_at DESC LIMIT 100")
       .all();
 
     if (!results.length) return response;
 
-    const items = results.map((job) => (j)=>`<li><a href="/stellenangebot/${encodeURIComponent(j.id)}">${esc(j.title)}</a> – ${esc(j.company)} · ${esc(j.location)}</li>`).join('');
+    const items = results.map((job) =>
+      `<li><a href="/stellenangebot/${encodeURIComponent(job.id)}">${esc(job.title)}</a> – ${esc(job.company)} · ${esc(job.location)}</li>`
+    ).join('');
     const section = `
       <section class="search-engine-listings" aria-label="Veröffentlichte Anzeigen">
         <h2>Weitere veröffentlichte Stellenanzeigen</h2>
