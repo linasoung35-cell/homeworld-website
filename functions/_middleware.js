@@ -19,7 +19,6 @@ export async function onRequest(context) {
     } catch (error) { return json({error:'Zähler derzeit nicht verfügbar.'},503); }
   }
   const response = await context.next();
-  const url = new URL(context.request.url);
   if (url.pathname !== '/' || !response.ok) return response;
   const items = staticJobs.map(job => '<li><a href="' + job.url + '">' + esc(job.title) + '</a></li>');
   if (context.env.DB) {
