@@ -11,7 +11,7 @@ export async function onRequest(context) {
     const page = url.searchParams.get('page');
     const json = (data, status = 200) => new Response(JSON.stringify(data), {status, headers: {'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
     const jobId = url.searchParams.get('jobId');
-    const pageKey = jobId && /^[1-9]\\d*$/.test(jobId) ? 'job:' + Number(jobId) : (['online-angebotsbetreuung','verkaufsbetreuung-flexibel'].includes(page) ? page : (page === 'home' ? 'home' : null));
+    const pageKey = jobId && Number.isInteger(Number(jobId)) && Number(jobId)>0 ? 'job:' + Number(jobId) : (['online-angebotsbetreuung','verkaufsbetreuung-flexibel'].includes(page) ? page : (page === 'home' ? 'home' : null));
     if (!pageKey) return json({error:'Ungültige Anzeige.'},400);
     if (!context.env.DB) return json({error:'Datenbankbindung DB fehlt.'},503);
     try {
