@@ -12,6 +12,13 @@ export async function onRequestPatch(c){
     const allowed=["pending","approved","rejected"];
     if(b.status&&!allowed.includes(b.status))return json({error:"Ungültiger Status."},400);
     const before=await c.env.DB.prepare("SELECT status FROM jobs WHERE id=?").bind(Number(b.id)).first();
+    if(b.refresh===true){
+      try{await c.env.DB.prepare("ALTER TABLE jobs ADD COLUMN updated_at TEXT").run();}catch(e){}
+      if(before?.status!=="approved")return json({error:"Nur freigegebene Anzeigen können aktualisiert werden."},400);
+      await c.env.DB.prepare("UPDATE jobs SET updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(Number(b.id)).run();
+      await notifyIndexNow([SITE+"/stellenangebot/"+Number(b.id)],c.env,"URL_UPDATED");
+      return json({ok:true});
+    }
     await c.env.DB.prepare("UPDATE jobs SET status=COALESCE(?,status),title=COALESCE(?,title),company=COALESCE(?,company),location=COALESCE(?,location),employment_type=COALESCE(?,employment_type),workplace=COALESCE(?,workplace),description=COALESCE(?,description),apply_email=COALESCE(?,apply_email),apply_url=COALESCE(?,apply_url) WHERE id=?").bind(b.status||null,b.title?.trim()||null,b.company?.trim()||null,b.location?.trim()||null,b.employmentType||null,b.workplace||null,b.description?.trim()||null,b.email?.trim()||null,b.applyUrl?.trim()||null,Number(b.id)).run();
     const isApproved = b.status ? b.status === "approved" : before?.status === "approved";
     if(before && isApproved){
