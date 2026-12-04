@@ -35,7 +35,9 @@ export async function onRequest(context) {
     }
   }
   const section = '<section class="search-engine-listings" aria-label="Veröffentlichte Anzeigen"><h2>Weitere veröffentlichte Stellenanzeigen</h2><ul>' + items.join('') + '</ul></section>';
-  const html = (await response.text()).replace('</main>', section + '</main>');
+  const originalHtml = await response.text();
+  const cleanedHtml = originalHtml.replace(/<section class="search-engine-listings"[\s\S]*?<\/section>/gi, '');
+  const html = cleanedHtml.replace('</main>', section + '</main>');
   const headers = new Headers(response.headers);
   headers.delete('content-length'); headers.delete('content-encoding'); headers.delete('etag');
   headers.set('content-type', 'text/html; charset=UTF-8');
