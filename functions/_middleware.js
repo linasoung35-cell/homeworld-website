@@ -25,9 +25,10 @@ export async function onRequest(context) {
   const items = staticJobs.map(job => '<li><a href="' + job.url + '">' + esc(job.title) + '</a></li>');
   if (context.env.DB) {
     try {
-      const { results = [] } = await context.env.DB.prepare("SELECT id, title, company, location FROM jobs WHERE status = 'approved' ORDER BY created_at DESC LIMIT 100").all();
+      await context.env.DB.prepare("CREATE TABLE IF NOT EXISTS job_page_views (page_key TEXT PRIMARY KEY, views INTEGER NOT NULL DEFAULT 0)").run();
+      const { results = [] } = await context.env.DB.prepare("SELECT j.id, j.title, j.company, j.location, COALESCE(v.views,0) AS views FROM jobs j LEFT JOIN job_page_views v ON v.page_key = 'job:' || j.id WHERE j.status = 'approved' ORDER BY j.created_at DESC LIMIT 100").all();
       for (const job of results) {
-        items.push('<li><a href="/stellenangebot/' + encodeURIComponent(job.id) + '">' + esc(job.title) + '</a> – ' + esc(job.company) + ' · ' + esc(job.location) + '</li>');
+        items.push('<li><a href="/stellenangebot/' + encodeURIComponent(job.id) + '">' + esc(job.title) + '</a> – ' + esc(job.company) + ' · ' + esc(job.location) + ' · Aufrufe: ' + Number(job.views || 0).toLocaleString('de-DE') + '</li>');
       }
     } catch (error) {
       // Static listings remain available if the database is temporarily unavailable.
@@ -38,6 +39,6 @@ export async function onRequest(context) {
   const headers = new Headers(response.headers);
   headers.delete('content-length'); headers.delete('content-encoding'); headers.delete('etag');
   headers.set('content-type', 'text/html; charset=UTF-8');
-  headers.set('cache-control', 'public, max-age=60');
+  headers.set('cache-control', 'no-store');
   return new Response(html, {status: response.status, statusText: response.statusText, headers});
 }
