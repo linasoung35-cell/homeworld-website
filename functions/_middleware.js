@@ -27,7 +27,7 @@ export async function onRequest(context) {
     try {
       const { results = [] } = await context.env.DB.prepare("SELECT id, title, company, location FROM jobs WHERE status = 'approved' ORDER BY created_at DESC LIMIT 100").all();
       for (const job of results) {
-        items.push('<li><a href="/stellenangebot/' + encodeURIComponent(job.id) + '">' + esc(job.title) + '</a> – ${esc(job.company)} · ${esc(job.location)}</li>');
+        items.push('<li><a href="/stellenangebot/' + encodeURIComponent(job.id) + '">' + esc(job.title) + '</a> – ' + esc(job.company) + ' · ' + esc(job.location) + '</li>');
       }
     } catch (error) {
       // Static listings remain available if the database is temporarily unavailable.
