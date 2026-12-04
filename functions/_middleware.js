@@ -37,6 +37,7 @@ export async function onRequest(context) {
   const section = '<section class="search-engine-listings" aria-label="Veröffentlichte Anzeigen"><h2>Weitere veröffentlichte Stellenanzeigen</h2><ul>' + items.join('') + '</ul></section>';
   const originalHtml = await response.text();
   const cleanedHtml = originalHtml
+    .replace(/<li\b[^>]*>[\s\S]*?\$\{esc\(job\.(?:company|location)\)\}[\s\S]*?<\/li>/gi, '')
     .replace(/<section class="search-engine-listings"[\s\S]*?<\/section>/gi, '')
     .replace(/<section\b[^>]*>[\s\S]*?<h2[^>]*>Weitere veröffentlichte Stellenanzeigen<\/h2>[\s\S]*?<\/section>/gi, '');
   const html = cleanedHtml.replace('</main>', section + '</main>');
