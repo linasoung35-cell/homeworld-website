@@ -2,7 +2,8 @@ const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:
 export async function onRequestGet({request,env}) {
   if(!env.DB) return json({error:"Datenbank ist noch nicht verbunden."},503);
   const u=new URL(request.url), q=(u.searchParams.get("q")||"").trim(), loc=(u.searchParams.get("location")||"").trim(), type=(u.searchParams.get("type")||"").trim(), filter=(u.searchParams.get("filter")||"").trim();
-  let sql="SELECT id,title,company,location,employment_type,workplace,description,apply_email,apply_url,created_at FROM jobs WHERE status='approved'";
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS job_page_views (page_key TEXT PRIMARY KEY, views INTEGER NOT NULL DEFAULT 0)").run();
+  let sql="SELECT j.id,j.title,j.company,j.location,j.employment_type,j.workplace,j.description,j.apply_email,j.apply_url,j.created_at,COALESCE(v.views,0) AS views FROM jobs j LEFT JOIN job_page_views v ON v.page_key = 'job:' || j.id WHERE j.status='approved'";
   const args=[];
   if(q){sql+=" AND (title LIKE ? OR company LIKE ? OR description LIKE ?)";const v="%"+q+"%";args.push(v,v,v);}
   if(loc){sql+=" AND location LIKE ?";args.push("%"+loc+"%");}
