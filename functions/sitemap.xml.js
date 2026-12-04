@@ -30,7 +30,7 @@ export async function onRequestGet({ env }) {
         const lastmod = raw ? raw.slice(0, 10) : null;
         urls.push({
           loc: SITE + "/stellenangebot/" + encodeURIComponent(job.id),
-          lastmod: /^\\d{4}-\\d{2}-\\d{2}$/.test(lastmod || "") ? lastmod : null
+          lastmod: /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(lastmod || "") ? lastmod : null
         });
       }
     } catch (error) {
