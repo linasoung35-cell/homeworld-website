@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://homeworld.aclclouds.online/sitemap.xml
+Sitemap: https://lina-online-shop-stellenportal.pages.dev/sitemap.xml
