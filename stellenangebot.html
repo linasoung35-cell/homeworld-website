@@ -101,6 +101,12 @@
       </ul>
     </section>
 
+    <section class="card" aria-live="polite">
+      <h2>Aufrufe dieses Stellenangebots</h2>
+      <p><strong id="listing-visitor-count">–</strong> Besucher</p>
+      <p class="small" id="listing-counter-status">Gesamtaufrufe dieser Anzeige</p>
+    </section>
+
     <section class="card">
       <h2>Interesse?</h2>
       <p>Wir freuen uns auf deine Nachricht. Bitte stelle dich kurz vor und teile uns mit, warum die Tätigkeit für dich interessant ist.</p>
@@ -109,5 +115,22 @@
     </section>
   </main>
   <footer><div class="wrap"><a href="https://homeworld.aclclouds.online">HOMEWORLD</a> · <a href="https://homeworld.aclclouds.online/#impressum">Impressum</a> · <a href="https://homeworld.aclclouds.online/#datenschutz">Datenschutz</a></div></footer>
+<script>
+(async function loadListingVisitorCount(){
+  const numberEl=document.getElementById('listing-visitor-count');
+  const statusEl=document.getElementById('listing-counter-status');
+  if(!numberEl)return;
+  try{
+    const response=await fetch('/api/visitor-count?page=stellenangebot-kundenkommunikation',{cache:'no-store'});
+    if(!response.ok)throw new Error('Counter unavailable');
+    const data=await response.json();
+    if(!Number.isFinite(data.count)||data.count<0)throw new Error('Invalid count');
+    numberEl.textContent=new Intl.NumberFormat('de-DE').format(data.count);
+  }catch(error){
+    numberEl.textContent='–';
+    if(statusEl)statusEl.textContent='Besucherzahl momentan nicht verfügbar';
+  }
+})();
+</script>
 </body>
 </html>
