@@ -104,7 +104,7 @@
     <section class="card" aria-live="polite">
       <h2>Besucher dieses Stellenangebots</h2>
       <p><strong id="listing-visitor-count">–</strong> Besucher</p>
-      <p class="small" id="listing-counter-status">Einmalige Besucher dieser Anzeige</p>
+      <p class="small" id="listing-counter-status">Der Besucherzähler wird erst nach deiner Zustimmung aktiviert.</p><button id="listing-counter-consent" class="apply" type="button">Besucherzähler aktivieren</button>
     </section>
 
     <section class="card">
@@ -114,22 +114,29 @@
       <p class="small">Arbeitgeber: Lina Online Shop · Deutschland · 100 % Remote</p>
     </section>
   </main>
-  <footer><div class="wrap"><a href="https://homeworld.aclclouds.online">Lina Online Shop</a> · <a href="mailto:lina.soung35@gmail.com">Kontakt</a></div></footer>
+  <footer><div class="wrap"><a href="https://homeworld.aclclouds.online">Lina Online Shop</a> · <a href="mailto:lina.soung35@gmail.com">Kontakt</a> · <a href="/datenschutz.html">Datenschutz</a></div></footer>
 <script>
-(async function loadListingVisitorCount(){
+(function loadListingVisitorCount(){
   const numberEl=document.getElementById('listing-visitor-count');
   const statusEl=document.getElementById('listing-counter-status');
-  if(!numberEl)return;
-  try{
-    const response=await fetch('/api/visitor-count?page=stellenangebot-kundenkommunikation',{cache:'no-store'});
-    if(!response.ok)throw new Error('Counter unavailable');
-    const data=await response.json();
-    if(!Number.isFinite(data.count)||data.count<0)throw new Error('Invalid count');
-    numberEl.textContent=new Intl.NumberFormat('de-DE').format(data.count);
-  }catch(error){
-    numberEl.textContent='–';
-    if(statusEl)statusEl.textContent='Besucherzahl momentan nicht verfügbar';
+  const button=document.getElementById('listing-counter-consent');
+  if(!numberEl||!button)return;
+  async function load(){
+    try{
+      const response=await fetch('/api/visitor-count?page=stellenangebot-kundenkommunikation',{cache:'no-store',headers:{'X-Counter-Consent':'yes'}});
+      if(!response.ok)throw new Error('Counter unavailable');
+      const data=await response.json();
+      if(!Number.isFinite(data.count)||data.count<0)throw new Error('Invalid count');
+      numberEl.textContent=new Intl.NumberFormat('de-DE').format(data.count);
+      button.hidden=true;
+      statusEl.textContent='Einmalige Besucher dieser Anzeige';
+    }catch(error){
+      numberEl.textContent='–';
+      if(statusEl)statusEl.textContent='Besucherzahl momentan nicht verfügbar';
+    }
   }
+  if(localStorage.getItem('hw_counter_consent')==='yes')load();
+  button.addEventListener('click',()=>{localStorage.setItem('hw_counter_consent','yes');load()});
 })();
 </script>
 </body>
