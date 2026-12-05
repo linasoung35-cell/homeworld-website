@@ -39,7 +39,13 @@ export default async (request) => {
   }
 
   try {
-    if (request.headers.get("x-counter-consent") !== "yes") {
+    const counterConsent = request.headers.get("x-counter-consent");
+    if (counterConsent === "withdraw") {
+      return json({ consentWithdrawn: true }, 200, {
+        "Set-Cookie": `${COOKIE_NAME}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax`,
+      });
+    }
+    if (counterConsent !== "yes") {
       return json({ consentRequired: true }, 200);
     }
     const url = new URL(request.url);
