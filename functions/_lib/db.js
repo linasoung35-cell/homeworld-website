@@ -15,6 +15,7 @@ export async function ensureSchema(db) {
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     viewed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`).run();
+  try { await db.prepare("ALTER TABLE page_views ADD COLUMN listing_id INTEGER").run(); } catch (e) { /* Spalte existiert bereits. */ }
   await db.prepare(`INSERT INTO listings
     (title, category, location, employment_type, salary, description, status)
     SELECT ?, ?, ?, ?, ?, ?, 'published'
