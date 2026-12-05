@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mitarbeiter/in (m/w/d) – Kundenkommunikation & Anzeigenbetreuung | Lina Online Shop</title>
   <meta name="description" content="100 % Homeoffice: Lina Online Shop sucht deutschlandweit Unterstützung für Kundenkommunikation und Anzeigenbetreuung auf Minijob-Basis mit 603 € monatlichem Festgehalt.">
-  <link rel="canonical" href="https://homeworld.aclclouds.online/stellenangebot.html">
+  <link rel="canonical" href="https://lina-online-shop-stellenportal.pages.dev/stellenangebot.html">
   <meta name="robots" content="index,follow">
   <style>
     :root{--bg:#090909;--panel:#151515;--gold:#c9a45c;--gold2:#ead29b;--text:#f7f4ed;--muted:#c3bdb1;--line:rgba(201,164,92,.3)}
@@ -49,13 +49,13 @@
     "hiringOrganization": {
       "@type": "Organization",
       "name": "Homeworld GmbH",
-      "sameAs": "https://homeworld.aclclouds.online"
+      "sameAs": "https://lina-online-shop-stellenportal.pages.dev"
     }
   }
   </script>
 </head>
 <body>
-  <header><div class="wrap"><a class="brand" href="https://homeworld.aclclouds.online" style="color:inherit;text-decoration:none">Lina <span>Online Shop</span></a></div></header>
+  <header><div class="wrap"><a class="brand" href="https://lina-online-shop-stellenportal.pages.dev" style="color:inherit;text-decoration:none">Lina <span>Online Shop</span></a></div></header>
   <main class="wrap">
     <div class="eyebrow">Karriere bei Lina Online Shop · Deutschlandweit</div>
     <h1>Mitarbeiter/in (m/w/d)<br>Kundenkommunikation &amp; Anzeigenbetreuung</h1>
@@ -101,12 +101,6 @@
       </ul>
     </section>
 
-    <section class="card" aria-live="polite">
-      <h2>Besucher dieses Stellenangebots</h2>
-      <p><strong id="listing-visitor-count">–</strong> Besucher</p>
-      <p class="small" id="listing-counter-status">Der Besucherzähler wird erst nach deiner Zustimmung aktiviert.</p><button id="listing-counter-consent" class="apply" type="button">Besucherzähler aktivieren</button><button id="listing-counter-withdraw" type="button" hidden style="margin-top:10px;background:transparent;color:var(--gold2);border:1px solid var(--line);padding:10px 14px;border-radius:3px">Zähler deaktivieren</button>
-    </section>
-
     <section class="card">
       <h2>Interesse?</h2>
       <p>Wir freuen uns auf deine Nachricht. Bitte stelle dich kurz vor und teile uns mit, warum die Tätigkeit für dich interessant ist.</p>
@@ -114,29 +108,7 @@
       <p class="small">Arbeitgeber: Lina Online Shop · Deutschland · 100 % Remote</p>
     </section>
   </main>
-  <footer><div class="wrap"><a href="https://homeworld.aclclouds.online">Lina Online Shop</a> · <a href="mailto:lina.soung35@gmail.com">Kontakt</a> · <a href="/datenschutz.html">Datenschutz</a></div></footer>
-<script>
-(function loadListingVisitorCount(){
-  const numberEl=document.getElementById('listing-visitor-count');
-  const statusEl=document.getElementById('listing-counter-status');
-  const button=document.getElementById('listing-counter-consent');
-  const off=document.getElementById('listing-counter-withdraw');
-  if(!numberEl||!button||!off)return;
-  async function load(){
-    try{
-      const response=await fetch('/api/visitor-count?page=stellenangebot-kundenkommunikation',{cache:'no-store',headers:{'X-Counter-Consent':'yes'}});
-      if(!response.ok)throw new Error('Counter unavailable');
-      const data=await response.json();
-      if(!Number.isFinite(data.count)||data.count<0)throw new Error('Invalid count');
-      numberEl.textContent=new Intl.NumberFormat('de-DE').format(data.count);
-      statusEl.textContent='Einmalige Besucher dieser Anzeige';
-    }catch(error){numberEl.textContent='–';statusEl.textContent='Besucherzahl momentan nicht verfügbar';}
-  }
-  function state(){const yes=localStorage.getItem('hw_counter_consent')==='yes';button.hidden=yes;off.hidden=!yes;if(yes)load();}
-  button.addEventListener('click',()=>{localStorage.setItem('hw_counter_consent','yes');state()});
-  off.addEventListener('click',async()=>{await fetch('/api/visitor-count?page=stellenangebot-kundenkommunikation',{cache:'no-store',headers:{'X-Counter-Consent':'withdraw'}});localStorage.removeItem('hw_counter_consent');numberEl.textContent='–';statusEl.textContent='Besucherzähler nicht aktiviert';state()});
-  state();
-})();
-</script>
+  <footer><div class="wrap"><a href="https://lina-online-shop-stellenportal.pages.dev">Lina Online Shop</a> · <a href="mailto:lina.soung35@gmail.com">Kontakt</a> · <a href="/datenschutz.html">Datenschutz</a></div></footer>
+
 </body>
 </html>
