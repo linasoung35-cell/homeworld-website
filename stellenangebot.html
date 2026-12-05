@@ -104,7 +104,7 @@
     <section class="card" aria-live="polite">
       <h2>Besucher dieses Stellenangebots</h2>
       <p><strong id="listing-visitor-count">–</strong> Besucher</p>
-      <p class="small" id="listing-counter-status">Der Besucherzähler wird erst nach deiner Zustimmung aktiviert.</p><button id="listing-counter-consent" class="apply" type="button">Besucherzähler aktivieren</button>
+      <p class="small" id="listing-counter-status">Der Besucherzähler wird erst nach deiner Zustimmung aktiviert.</p><button id="listing-counter-consent" class="apply" type="button">Besucherzähler aktivieren</button><button id="listing-counter-withdraw" type="button" hidden style="margin-top:10px;background:transparent;color:var(--gold2);border:1px solid var(--line);padding:10px 14px;border-radius:3px">Zähler deaktivieren</button>
     </section>
 
     <section class="card">
@@ -120,7 +120,8 @@
   const numberEl=document.getElementById('listing-visitor-count');
   const statusEl=document.getElementById('listing-counter-status');
   const button=document.getElementById('listing-counter-consent');
-  if(!numberEl||!button)return;
+  const off=document.getElementById('listing-counter-withdraw');
+  if(!numberEl||!button||!off)return;
   async function load(){
     try{
       const response=await fetch('/api/visitor-count?page=stellenangebot-kundenkommunikation',{cache:'no-store',headers:{'X-Counter-Consent':'yes'}});
@@ -128,15 +129,13 @@
       const data=await response.json();
       if(!Number.isFinite(data.count)||data.count<0)throw new Error('Invalid count');
       numberEl.textContent=new Intl.NumberFormat('de-DE').format(data.count);
-      button.hidden=true;
       statusEl.textContent='Einmalige Besucher dieser Anzeige';
-    }catch(error){
-      numberEl.textContent='–';
-      if(statusEl)statusEl.textContent='Besucherzahl momentan nicht verfügbar';
-    }
+    }catch(error){numberEl.textContent='–';statusEl.textContent='Besucherzahl momentan nicht verfügbar';}
   }
-  if(localStorage.getItem('hw_counter_consent')==='yes')load();
-  button.addEventListener('click',()=>{localStorage.setItem('hw_counter_consent','yes');load()});
+  function state(){const yes=localStorage.getItem('hw_counter_consent')==='yes';button.hidden=yes;off.hidden=!yes;if(yes)load();}
+  button.addEventListener('click',()=>{localStorage.setItem('hw_counter_consent','yes');state()});
+  off.addEventListener('click',async()=>{await fetch('/api/visitor-count?page=stellenangebot-kundenkommunikation',{cache:'no-store',headers:{'X-Counter-Consent':'withdraw'}});localStorage.removeItem('hw_counter_consent');numberEl.textContent='–';statusEl.textContent='Besucherzähler nicht aktiviert';state()});
+  state();
 })();
 </script>
 </body>
