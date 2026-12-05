@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lina Online Shop – Stellenangebote</title>
 <meta name="description" content="Stellenangebote von Lina Online Shop: aktuelle Jobmöglichkeiten, Informationen zur Tätigkeit und direkte Bewerbung.">
-<link rel="canonical" href="https://homeworld.aclclouds.online/">
+<link rel="canonical" href="https://lina-online-shop-stellenportal.pages.dev/">
 <meta name="robots" content="index,follow">
 <meta name="google-site-verification" content="TMahL8oJU3DZq4sgpAAbCwP92fat0MKacghrwpv-y40">
 <style>
@@ -35,7 +35,6 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:#9e978a;font-size:1
 <div class="eyebrow">Karriere bei Lina Online Shop</div>
 <h1>Stellenangebote</h1>
 <p class="lead">Auf dieser Seite veröffentlichen wir ausschließlich eigene Stellenangebote von Lina Online Shop. Hier findest du die aktuellen Ausschreibungen und alle Informationen zur jeweiligen Tätigkeit.</p>
-<div class="counter" aria-live="polite"><span aria-hidden="true">◉</span><span><strong id="visitor-count">–</strong><small>Besucher dieser Übersichtsseite</small><br><button id="counter-consent" type="button" style="margin-top:8px;background:var(--gold);border:0;padding:7px 10px;border-radius:3px;font-weight:bold">Besucherzähler aktivieren</button><button id="counter-withdraw" type="button" hidden style="margin-top:8px;background:transparent;color:var(--gold2);border:1px solid var(--line);padding:7px 10px;border-radius:3px">Zähler deaktivieren</button></span></div>
 </div></div>
 <section><div class="wrap">
 <a class="job" href="/stellenangebot.html">
@@ -61,8 +60,5 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:#9e978a;font-size:1
 <p><strong>Verbraucherstreitbeilegung</strong><br>Zur Teilnahme an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle sind wir weder verpflichtet noch bereit.</p>
 </div></div></section>
 <footer><div class="wrap">© <span id="year"></span> Lina Online Shop · <a href="#impressum" style="color:var(--gold2)">Impressum</a> · <a href="/datenschutz.html" style="color:var(--gold2)">Datenschutz</a> · <a href="/stellenangebot.html" style="color:var(--gold2)">Stellenangebot</a> · <a href="mailto:lina.soung35@gmail.com" style="color:var(--gold2)">Kontakt</a></div></footer>
-<script>
-document.getElementById('year').textContent=new Date().getFullYear();
-(function(){const el=document.getElementById('visitor-count');const btn=document.getElementById('counter-consent');const off=document.getElementById('counter-withdraw');async function load(){try{const r=await fetch('/api/visitor-count?page=home',{cache:'no-store',headers:{'X-Counter-Consent':'yes'}});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.count))throw 0;el.textContent=new Intl.NumberFormat('de-DE').format(d.count);btn.hidden=true;off.hidden=false}catch{el.textContent='–'}}function state(){const yes=localStorage.getItem('hw_counter_consent')==='yes';btn.hidden=yes;off.hidden=!yes;if(yes)load()}btn.addEventListener('click',()=>{localStorage.setItem('hw_counter_consent','yes');state()});off.addEventListener('click',async()=>{await fetch('/api/visitor-count?page=home',{cache:'no-store',headers:{'X-Counter-Consent':'withdraw'}});localStorage.removeItem('hw_counter_consent');el.textContent='–';state()});state()})();
-</script>
+<script>document.getElementById('year').textContent=new Date().getFullYear();</script>
 </body></html>
