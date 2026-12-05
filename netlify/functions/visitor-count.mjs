@@ -39,6 +39,9 @@ export default async (request) => {
   }
 
   try {
+    if (request.headers.get("x-counter-consent") !== "yes") {
+      return json({ consentRequired: true }, 200);
+    }
     const url = new URL(request.url);
     // Nur feste, serverseitig erlaubte Zähler-Schlüssel akzeptieren.
     const rawPage = url.searchParams.get("page") || "home";
