@@ -12,10 +12,15 @@
    if (canonical) canonical.href = location.origin + '/stellenangebot?id=' + encodeURIComponent(id);
    const desc = document.querySelector('meta[name="description"]');
    if (desc) desc.content = (j.description || '').slice(0, 155);
+   let listingViews = 0;
+   try {
+    const countResponse = await fetch('/api/stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ listing_id: Number(id) }) });
+    if (countResponse.ok) { const countData = await countResponse.json(); listingViews = Number(countData.listing_total || 0); }
+   } catch {}
    const main = document.querySelector('main');
    const lines = esc(j.description).replace(/\r?\n/g, '<br>');
    main.innerHTML = '<div class="eyebrow">Karriere bei Lina Online Shop</div>' +
-    '<h1>' + esc(j.title) + '</h1><p class="lead">' + lines + '</p>' +
+    '<h1>' + esc(j.title) + '</h1><p class="small" id="job-view-count">Aufrufe dieses Stellenangebots: ' + listingViews.toLocaleString('de-DE') + '</p><p class="lead">' + lines + '</p>' +
     '<div class="facts">' + [j.location,j.employment_type,j.salary].filter(Boolean).map(x => '<span class="fact">' + esc(x) + '</span>').join('') + '</div>' +
     '<section class="card"><h2>Interesse?</h2><p>Wir freuen uns auf deine Nachricht. Bitte stelle dich kurz vor und teile uns mit, warum die Tätigkeit für dich interessant ist.</p>' +
     '<p><a class="apply" href="mailto:lina.soung35@gmail.com?subject=' + encodeURIComponent('Bewerbung – ' + j.title) + '">Jetzt per E-Mail bewerben</a></p>' +
