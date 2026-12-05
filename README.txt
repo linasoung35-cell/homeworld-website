@@ -1,37 +1,37 @@
-HOMEWORLD – Stellenanzeige und RSS-Feed
-=========================================
+Lina Online Shop – eigenes Stellenportal
+========================================
 
-Verbindliche Hauptdomain:
+Vorgesehene Hauptdomain:
 https://homeworld.aclclouds.online
 
-Enthaltene Dateien:
-- stellenangebot.html: eigenständige, öffentlich zugängliche Stellenanzeigenseite.
-- jobs.xml: RSS-2.0-Feed mit dem Stellenangebot.
+Diese Arbeitsversion ist ausschließlich für eigene Stellenangebote von Lina Online Shop
+bestimmt. Es gibt kein öffentliches Formular zur Einreichung fremder Stellenanzeigen.
 
-Vorgesehene Zieladressen:
-- https://homeworld.aclclouds.online/stellenangebot.html
-- https://homeworld.aclclouds.online/jobs.xml
+Enthaltene Seiten und Dateien:
+- index.html: Startseite mit Übersicht der eigenen Stellenangebote.
+- stellenangebot.html: eigenständige Stellenanzeige mit JobPosting-Auszeichnung.
+- jobs.xml: RSS-2.0-Feed des eigenen Stellenangebots.
+- sitemap.xml: Sitemap der Startseite und Stellenanzeige.
+- robots.txt: erlaubt Suchmaschinen das Crawlen und verweist auf die Sitemap.
+- netlify/functions/visitor-count.mjs: Besucherzählung je Seite.
+- netlify.toml: Netlify-Veröffentlichungs- und Funktionskonfiguration.
 
-Installation:
-1. Die Dateien stellenangebot.html und jobs.xml in das öffentliche Hauptverzeichnis
-   deiner Website hochladen (dort, wo auch die Startseite index.html liegt).
-2. Prüfen, ob beide oben genannten URLs im Browser erreichbar sind.
-3. Die Stellenanzeigenseite anschließend bei Jobportalen einreichen, die RSS/XML-Feeds
-   ausdrücklich akzeptieren.
+Bewerbungskontakt:
+lina.soung35@gmail.com
 
-Wichtige Hinweise:
-- In diesem Paket ist durchgehend https://homeworld.aclclouds.online als verbindliche
-  Domain eingetragen. Die www-Adresse wird nicht verwendet.
-- Der RSS-Feed ist ein allgemeiner RSS-2.0-Feed. Nicht jede Jobbörse akzeptiert dieses
-  Format; manche verlangen ein eigenes XML-Schema oder einen individuellen Feed.
-- Google for Jobs liest die strukturierte JobPosting-Auszeichnung auf der HTML-Seite.
-  Eine Aufnahme oder gute Platzierung bei Google wird dadurch nicht garantiert.
-- Google for Jobs ist kein allgemeiner RSS-Feed-Empfänger. Die HTML-Seite muss öffentlich
-  erreichbar und technisch crawlbar sein.
-- Das Veröffentlichungsdatum ist auf 28.11.2026 gesetzt. Bitte bei einer späteren
-  Neuveröffentlichung aktualisieren.
-- Die Gehaltsangabe ist mit 603 EUR monatlich hinterlegt. Ob es sich um Brutto oder Netto
-  handelt, wird nicht behauptet und muss bei Bedarf ausdrücklich ergänzt werden.
-- Bitte vor Veröffentlichung prüfen, dass Stelle, Vergütung, Arbeitgeberbezeichnung,
-  Beschäftigungsform und Bewerbungsadresse aktuell und korrekt sind.
-- Die vorhandene Startseite index.html wird nicht verändert.
+Wichtiger Veröffentlichungsstatus:
+Diese Branch-Version ist eine vorbereitete Arbeitsfassung und wurde nicht veröffentlicht.
+Die Produktions-Branches und das separate Cloudflare-Projekt HOMEWORLD-JOBS dürfen nicht
+verändert werden.
+
+Vor einer Veröffentlichung müssen insbesondere die rechtlich erforderlichen Angaben für
+das Impressum und die Datenschutzhinweise ergänzt und geprüft werden. Die genaue
+Rechtsform/Arbeitgeberbezeichnung sowie eine ladungsfähige Anschrift sind noch zu bestätigen.
+Bitte außerdem Stelleninhalt, Vergütung, Beschäftigungsform und Veröffentlichungsdatum
+vor dem Livegang prüfen.
+
+Google for Jobs:
+Die HTML-Stellenanzeige enthält strukturierte JobPosting-Daten. Eine Aufnahme oder gute
+Platzierung bei Google wird dadurch nicht garantiert. Die Seite muss öffentlich erreichbar,
+indexierbar und inhaltlich aktuell sein. Google for Jobs ist kein allgemeiner RSS-Feed-
+Empfänger; der RSS-Feed dient nur Portalen, die dieses Format ausdrücklich unterstützen.
