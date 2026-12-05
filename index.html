@@ -48,7 +48,19 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:#9e978a;font-size:1
 <p class="note">Es werden ausschließlich Stellenangebote des eigenen Unternehmens veröffentlicht. Fremde Arbeitgeber können hier keine Anzeigen einreichen.</p>
 </div></section>
 </main>
-<footer><div class="wrap">© <span id="year"></span> Lina Online Shop · <a href="/stellenangebot.html" style="color:var(--gold2)">Stellenangebot</a> · <a href="mailto:lina.soung35@gmail.com" style="color:var(--gold2)">Kontakt</a></div></footer>
+<section id="impressum" aria-labelledby="impressum-title"><div class="wrap">
+<div class="section-head"><div class="eyebrow">Rechtliche Informationen</div><h2 id="impressum-title">Impressum</h2></div>
+<div class="impressum-content" style="max-width:760px;color:var(--muted);font-size:14px">
+<p><strong>Angaben gemäß § 5 DDG</strong></p>
+<p><strong>Homeworld GmbH</strong><br>Vertreten durch die Geschäftsführerin Lina Soung<br>Mausegatt 40<br>44866 Bochum<br>Deutschland</p>
+<p><strong>Kontakt</strong><br>Telefon: +49 176 14119074<br>E-Mail: <a href="mailto:info@homeworld.aclclouds.online">info@homeworld.aclclouds.online</a></p>
+<p><strong>Handelsregister</strong><br>Registergericht: Amtsgericht Bochum<br>Handelsregisternummer: HRB 15002</p>
+<p><strong>Umsatzsteuer-Identifikationsnummer</strong><br>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: DE292935059</p>
+<p><strong>Elektro- und Elektronikgerätegesetz (ElektroG)</strong><br>WEEE-Reg.-Nr.: DE82452913</p>
+<p>Informationen zur Erfüllung der quantitativen Zielvorgaben zu Altgeräten nach §§ 10 Abs. 3 und 22 Abs. 1 ElektroG finden Sie auf den Seiten des Bundesumweltministeriums unter „Statistik“:<br><a href="https://www.bmuv.de/WS1822" target="_blank" rel="noopener noreferrer">https://www.bmuv.de/WS1822</a></p>
+<p><strong>Verbraucherstreitbeilegung</strong><br>Zur Teilnahme an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle sind wir weder verpflichtet noch bereit.</p>
+</div></div></section>
+<footer><div class="wrap">© <span id="year"></span> Lina Online Shop · <a href="#impressum" style="color:var(--gold2)">Impressum</a> · <a href="/stellenangebot.html" style="color:var(--gold2)">Stellenangebot</a> · <a href="mailto:lina.soung35@gmail.com" style="color:var(--gold2)">Kontakt</a></div></footer>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
 (async()=>{const el=document.getElementById('visitor-count');try{const r=await fetch('/api/visitor-count?page=home',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();if(!Number.isFinite(d.count))throw 0;el.textContent=new Intl.NumberFormat('de-DE').format(d.count)}catch{el.textContent='–'}})();
