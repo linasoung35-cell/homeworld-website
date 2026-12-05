@@ -1,4 +1,3 @@
-
 import { getStore } from "@netlify/blobs";
 
 const STORE_NAME = "homeworld-visitor-counter";
@@ -40,6 +39,10 @@ export default async (request) => {
   }
 
   try {
+    const url = new URL(request.url);
+    // Nur feste, serverseitig erlaubte Zähler-Schlüssel akzeptieren.
+    const rawPage = url.searchParams.get("page") || "home";
+    const page = /^[a-z0-9-]{1,60}$/i.test(rawPage) ? rawPage.toLowerCase() : "home";
     const store = getStore({
       name: STORE_NAME,
       region: STORE_REGION,
@@ -50,12 +53,14 @@ export default async (request) => {
     const shouldSetCookie = !validId(visitorId);
     if (shouldSetCookie) visitorId = crypto.randomUUID();
 
-    await store.set(`${VISITOR_PREFIX}${visitorId}`, new Date().toISOString(), {
+    const prefix = `${VISITOR_PREFIX}${page}/`;
+    await store.set(`${prefix}${visitorId}`, new Date().toISOString(), {
       onlyIfNew: true,
     });
 
-    const { blobs } = await store.list({ prefix: VISITOR_PREFIX });
-    const count = LEGACY_BASELINE + blobs.length;
+    const { blobs } = await store.list({ prefix });
+    // Der bisherige Zählerstand wird ausschließlich der Startseite zugerechnet.
+    const count = (page === "home" ? LEGACY_BASELINE : 0) + blobs.length;
 
     const headers = shouldSetCookie
       ? {
@@ -63,7 +68,7 @@ export default async (request) => {
         }
       : {};
 
-    return json({ count }, 200, headers);
+    return json({ count, page }, 200, headers);
   } catch (error) {
     console.error("HOMEWORLD visitor counter failed", error);
     return json({ error: "Counter temporarily unavailable" }, 503);
