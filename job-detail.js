@@ -21,8 +21,8 @@
     '<p><a class="apply" href="mailto:lina.soung35@gmail.com?subject=' + encodeURIComponent('Bewerbung – ' + j.title) + '">Jetzt per E-Mail bewerben</a></p>' +
     '<p class="small">Arbeitgeber: Lina Online Shop · Deutschland</p></section>';
    const old = document.querySelector('script[type="application/ld+json"]');
-   const schema = {"@context":"https://schema.org","@type":"JobPosting","title":j.title,"description":j.description,"datePosted":(j.created_at || new Date().toISOString()).slice(0,10),"employmentType":"OTHER","jobLocationType":"TELECOMMUTE","applicantLocationRequirements":{"@type":"Country","name":"DE"},"hiringOrganization":{"@type":"Organization","name":"Homeworld GmbH","sameAs":location.origin}};
-   if (j.salary) schema.baseSalary = {"@type":"MonetaryAmount","currency":"EUR","value":{"@type":"QuantitativeValue","value":603,"unitText":"MONTH"}};
+   const schema = {"@context":"https://schema.org","@type":"JobPosting","title":j.title,"description":j.description,"datePosted":(j.created_at || new Date().toISOString()).slice(0,10),"employmentType":"PART_TIME","jobLocationType":"TELECOMMUTE","applicantLocationRequirements":{"@type":"Country","name":"DE"},"hiringOrganization":{"@type":"Organization","name":"Homeworld GmbH","sameAs":location.origin}};
+   const amount = Number(String(j.salary || "").match(/[0-9]+(?:[.,][0-9]+)?/)?.[0]?.replace(",", "."));\n   if (Number.isFinite(amount) && amount > 0) schema.baseSalary = {"@type":"MonetaryAmount","currency":"EUR","value":{"@type":"QuantitativeValue","value":amount,"unitText":"MONTH"}};
    if (old) old.textContent = JSON.stringify(schema);
   } catch (e) {
    document.querySelector('main').innerHTML = '<h1>Stellenangebot nicht gefunden</h1><p><a href="/">Zur Übersicht</a></p>';
