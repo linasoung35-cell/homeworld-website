@@ -6,7 +6,8 @@ const API = SITE + "/api/jobs";
 const KEY = process.env.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON;
 if (!KEY) throw new Error("Missing GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON secret");
 
-const account = JSON.parse(KEY);
+const normalizedKey = KEY.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").replace(/\\n+$/, "").trim();
+const account = JSON.parse(normalizedKey);
 const auth = new google.auth.GoogleAuth({
   credentials: account,
   scopes: ["https://www.googleapis.com/auth/indexing"],
