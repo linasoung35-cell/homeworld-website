@@ -7,7 +7,11 @@ const KEY = process.env.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON;
 if (!KEY) throw new Error("Missing GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON secret");
 
 const normalizedKey = KEY.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").replace(/\\n+$/, "").trim();
-const account = JSON.parse(normalizedKey);
+const jsonStart = normalizedKey.indexOf("{");
+const jsonEnd = normalizedKey.lastIndexOf("}");
+if (jsonStart < 0 || jsonEnd < jsonStart) throw new Error("Secret does not contain a complete service-account JSON object");
+const account = JSON.parse(normalizedKey.slice(jsonStart, jsonEnd + 1));
+if (!account.client_email || !account.private_key) throw new Error("Service-account JSON is missing client_email or private_key");
 const auth = new google.auth.GoogleAuth({
   credentials: account,
   scopes: ["https://www.googleapis.com/auth/indexing"],
