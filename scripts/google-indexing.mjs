@@ -26,6 +26,7 @@ for (const candidate of candidates) {
 }
 if (!account) throw new Error("GitHub secret is not parseable service-account JSON. Secret length: " + KEY.length + "; first character code: " + KEY.charCodeAt(0) + "; JSON parse detail: " + (parseError ? parseError.message : "no JSON object found") + ". Do not share the secret in chat.");
 if (!account.client_email || !account.private_key) throw new Error("Service-account JSON is missing client_email or private_key");
+if (account.client_email !== "homeworld-indexing@homeworld-jobs.iam.gserviceaccount.com") throw new Error("Wrong service account: Homeworld indexing must use homeworld-indexing@homeworld-jobs.iam.gserviceaccount.com, not another project key.");
 const auth = new google.auth.GoogleAuth({
   credentials: account,
   scopes: ["https://www.googleapis.com/auth/indexing"],
