@@ -22,7 +22,7 @@ const current = {};
 for (const job of payload.jobs) {
   if (job?.id == null) continue;
   const url = `${SITE}/stellenangebot/${encodeURIComponent(job.id)}`;
-  current[url] = String(job.updated_at || job.created_at || job.title || "");
+  current[url] = JSON.stringify({ title: job.title, company: job.company, location: job.location, employment_type: job.employment_type, workplace: job.workplace, description: job.description, apply_email: job.apply_email, apply_url: job.apply_url, created_at: job.created_at });
 }
 const statePath = "indexing-state.json";
 const previous = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, "utf8")) : {};
