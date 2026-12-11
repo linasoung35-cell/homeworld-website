@@ -6,11 +6,25 @@ const API = SITE + "/api/jobs";
 const KEY = process.env.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON;
 if (!KEY) throw new Error("Missing GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON secret");
 
-const normalizedKey = KEY.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").replace(/\\n+$/, "").trim();
-const jsonStart = normalizedKey.indexOf("{");
-const jsonEnd = normalizedKey.lastIndexOf("}");
-if (jsonStart < 0 || jsonEnd < jsonStart) throw new Error("Secret does not contain a complete service-account JSON object");
-const account = JSON.parse(normalizedKey.slice(jsonStart, jsonEnd + 1));
+const normalizedKey = KEY.trim().replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/, "").trim();
+const candidates = [normalizedKey];
+try { const unwrapped = JSON.parse(normalizedKey); if (typeof unwrapped === "string") candidates.push(unwrapped.trim()); } catch {}
+try { const decoded = Buffer.from(normalizedKey, "base64").toString("utf8").trim(); if (decoded.startsWith("{")) candidates.push(decoded); } catch {}
+let account;
+let parseError;
+for (const candidate of candidates) {
+  const jsonStart = candidate.indexOf("{");
+  const jsonEnd = candidate.lastIndexOf("}");
+  if (jsonStart < 0 || jsonEnd < jsonStart) continue;
+  const json = candidate.slice(jsonStart, jsonEnd + 1);
+  try { account = JSON.parse(json); break; }
+  catch (error) {
+    parseError = error;
+    const repaired = json.replace(/("private_key"\s*:\s*")([\s\S]*?)("\s*[,}])/, (_, prefix, value, suffix) => prefix + value.replace(/\r?\n/g, "\\n") + suffix);
+    try { account = JSON.parse(repaired); break; } catch (secondError) { parseError = secondError; }
+  }
+}
+if (!account) throw new Error("GitHub secret is not parseable service-account JSON. Secret length: " + KEY.length + "; first character code: " + KEY.charCodeAt(0) + "; JSON parse detail: " + (parseError ? parseError.message : "no JSON object found") + ". Do not share the secret in chat.");
 if (!account.client_email || !account.private_key) throw new Error("Service-account JSON is missing client_email or private_key");
 const auth = new google.auth.GoogleAuth({
   credentials: account,
