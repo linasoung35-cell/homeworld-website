@@ -1,0 +1,35 @@
+name: Google Indexing
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 * * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  indexing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Google API client
+        run: npm install googleapis
+      - name: Submit changed approved listings to Google
+        env:
+          GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/google-indexing.mjs
+      - name: Save indexing state
+        run: |
+          if [[ -n "$(git status --porcelain indexing-state.json)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add indexing-state.json
+            git commit -m "Update Google indexing state"
+            git push
+          fi
