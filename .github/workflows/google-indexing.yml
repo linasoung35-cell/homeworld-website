@@ -1,6 +1,12 @@
 name: Google Indexing
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/google-indexing.mjs"
+      - ".github/workflows/google-indexing.yml"
   workflow_dispatch:
   schedule:
     - cron: "37 * * * *"
