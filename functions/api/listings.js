@@ -6,6 +6,11 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 const fields = ["title", "category", "location", "employment_type", "salary", "description", "status"];
 
+// Public display title cleanup for listing 1 only. The employment_type field is unchanged.
+const publicListing = row => row && Number(row.id) === 1
+  ? { ...row, title: row.title.replace(/\s*\bMinijob\b\s*/gi, " ").replace(/\s+([–—-])/g, " $1").replace(/([–—-])\s+/g, "$1 ").replace(/\s{2,}/g, " ").trim() }
+  : row;
+
 export async function onRequest({ request, env }) {
   if (!env.DB) return json({ error: "Datenbankbindung DB fehlt." }, 503);
   await ensureSchema(env.DB);
@@ -18,12 +23,12 @@ export async function onRequest({ request, env }) {
       const row = authenticated
         ? await env.DB.prepare("SELECT * FROM listings WHERE id = ?").bind(id).first()
         : await env.DB.prepare("SELECT * FROM listings WHERE id = ? AND status = 'published'").bind(id).first();
-      return row ? json(row) : json({ error: "Anzeige nicht gefunden." }, 404);
+      return row ? json(authenticated ? row : publicListing(row)) : json({ error: "Anzeige nicht gefunden." }, 404);
     }
     const result = authenticated
       ? await env.DB.prepare("SELECT * FROM listings ORDER BY created_at DESC, id DESC").all()
       : await env.DB.prepare("SELECT * FROM listings WHERE status = 'published' ORDER BY created_at DESC, id DESC").all();
-    return json(result.results || []);
+    return json(authenticated ? (result.results || []) : (result.results || []).map(publicListing));
   }
 
   if (!authenticated) return json({ error: "Nicht angemeldet." }, 401);
