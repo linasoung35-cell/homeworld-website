@@ -5,7 +5,7 @@ export async function onRequestGet({request,params,env}) {
   if(!Number.isInteger(id)||id<1)return new Response("Nicht gefunden",{status:404});
   const j=await env.DB.prepare("SELECT * FROM jobs WHERE id=? AND status='approved'").bind(id).first();
   if(!j)return new Response("Stellenangebot nicht gefunden",{status:404});
-  const seoTitle=id===1?"Nebenjob im Homeoffice – Online-Verkauf und Kundenbetreuung":j.title;
+  const seoTitle=j.title;
   const modifiedRaw=String(j.updated_at||"");const modifiedDate=modifiedRaw?new Date(modifiedRaw.replace(" ","T")+(modifiedRaw.endsWith("Z")?"":"Z")):null;const dateModified=modifiedDate&&!Number.isNaN(modifiedDate.getTime())?modifiedDate.toISOString().slice(0,10):null;
   const schema={"@context":"https://schema.org","@type":"JobPosting","title":seoTitle,"description":j.description,...(j.created_at?{"datePosted":String(j.created_at).replace(" ","T").replace(/Z?$/,"Z")}:{}),...(dateModified?{"dateModified":dateModified}:{}),"employmentType":/freie Mitarbeit|freiberuf|selbstständig|selbststaendig|honorar|freelance/i.test([j.title,j.description].join(" "))?"CONTRACTOR":j.employment_type==="Vollzeit"?"FULL_TIME":j.employment_type==="Teilzeit"?"PART_TIME":j.employment_type==="Minijob"?"PART_TIME":j.employment_type==="Praktikum"?"INTERN":"OTHER","hiringOrganization":{"@type":"Organization","name":"Lina Online Shop"},"jobLocationType":j.workplace==="Homeoffice"?"TELECOMMUTE":undefined,"applicantLocationRequirements":{"@type":"Country","name":"DE"}};
   if(j.workplace!=="Homeoffice")schema.jobLocation={"@type":"Place","address":{"@type":"PostalAddress","addressLocality":j.location,"addressCountry":"DE"}};
