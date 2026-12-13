@@ -25,7 +25,7 @@
     '<div class="facts">' + [j.location,j.employment_type,j.salary].filter(Boolean).map(x => '<span class="fact">' + esc(x) + '</span>').join('') + '</div>' +
     '<section class="card"><h2>Interesse?</h2><p>Wir freuen uns auf deine Nachricht. Bitte stelle dich kurz vor und teile uns mit, warum die Tätigkeit für dich interessant ist.</p>' +
     '<p><a class="apply" href="mailto:lina.soung35@gmail.com?subject=' + encodeURIComponent('Bewerbung – ' + j.title) + '">Jetzt per E-Mail bewerben</a></p>' +
-    '<p class="small">Arbeitgeber: Lina Online Shop · Deutschland</p></section>';
+    '<p class="small">Arbeitgeber: Homeworld GmbH · Deutschland</p></section>';
    const old = document.querySelector('script[type="application/ld+json"]');
    const schema = {"@context":"https://schema.org","@type":"JobPosting","title":j.title,"description":j.description,"datePosted":(j.created_at || new Date().toISOString()).slice(0,10),"employmentType":"PART_TIME","jobLocationType":"TELECOMMUTE","applicantLocationRequirements":{"@type":"Country","name":"DE"},"hiringOrganization":{"@type":"Organization","name":"Homeworld GmbH","sameAs":location.origin}};
    const amount = Number(String(j.salary || "").match(/[0-9]+(?:[.,][0-9]+)?/)?.[0]?.replace(",", "."));
