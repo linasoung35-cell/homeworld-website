@@ -1,3 +1,4 @@
+/* Cloudflare production-branch refresh: 2026-12-13 */
 (() => {
  const id = new URLSearchParams(location.search).get('id');
  if (!id) return;
