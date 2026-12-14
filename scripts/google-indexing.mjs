@@ -1,5 +1,6 @@
 import { google } from "googleapis";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 
 const SITE = "https://homeworld-jobs.pages.dev";
 const API = SITE + "/api/jobs";
@@ -44,6 +45,13 @@ for (const job of payload.jobs) {
   const url = `${SITE}/stellenangebot/${encodeURIComponent(job.id)}`;
   current[url] = JSON.stringify({ title: job.title, company: job.company, location: job.location, employment_type: job.employment_type, workplace: job.workplace, description: job.description, apply_email: job.apply_email, apply_url: job.apply_url, created_at: job.created_at });
 }
+// Preserve the two fixed slug-based JobPosting pages listed in the sitemap.
+for (const slug of ["online-angebotsbetreuung", "verkaufsbetreuung-flexibel"]) {
+  const url = `${SITE}/stellenangebot/${slug}`;
+  const source = fs.readFileSync(`functions/stellenangebot/${slug}.js`, "utf8");
+  current[url] = createHash("sha256").update(source).digest("hex");
+}
+
 const statePath = "indexing-state.json";
 const previous = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, "utf8")) : {};
 let sent = 0;
