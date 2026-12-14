@@ -30,9 +30,43 @@ if (!account.client_email || !account.private_key) throw new Error("Service-acco
 if (account.client_email !== "homeworld-indexing@homeworld-jobs.iam.gserviceaccount.com") throw new Error("Wrong service account: Homeworld indexing must use homeworld-indexing@homeworld-jobs.iam.gserviceaccount.com, not another project key.");
 const auth = new google.auth.GoogleAuth({
   credentials: account,
-  scopes: ["https://www.googleapis.com/auth/indexing"],
+  scopes: ["https://www.googleapis.com/auth/indexing", "https://www.googleapis.com/auth/siteverification"],
 });
 const indexing = google.indexing({ version: "v3", auth });
+
+// HOMEoffice-Teilzeit's sitemap contains three fixed slug pages that are not
+// returned by its listings API. Verify this second site with the public file
+// token, then include every individual JobPosting URL from its sitemap.
+const HOME_OFFICE_SITE = "https://homeoffice-teilzeit.pages.dev";
+const homeOfficeVerificationFile = "googlea3d7b333e564616d.html";
+const homeOfficeVerification = await fetch(`${HOME_OFFICE_SITE}/${homeOfficeVerificationFile}`, { cache: "no-store" });
+if (!homeOfficeVerification.ok || (await homeOfficeVerification.text()).trim() !== `google-site-verification: ${homeOfficeVerificationFile}`) {
+  throw new Error("Homeoffice-Teilzeit Google verification file is not publicly available.");
+}
+const googleClient = await auth.getClient();
+const resourcesResponse = await googleClient.request({
+  url: "https://www.googleapis.com/siteVerification/v1/webResource",
+  method: "GET"
+});
+const resources = resourcesResponse.data?.items || [];
+const homeOfficeResource = resources.find(resource =>
+  resource.site?.type === "SITE" &&
+  new URL(resource.site?.identifier || "").origin === HOME_OFFICE_SITE
+);
+if (!homeOfficeResource?.owners?.includes(account.client_email)) {
+  const verified = await googleClient.request({
+    url: "https://www.googleapis.com/siteVerification/v1/webResource?verificationMethod=FILE",
+    method: "POST",
+    data: { site: { type: "SITE", identifier: `${HOME_OFFICE_SITE}/` } }
+  });
+  if (!verified.data?.owners?.includes(account.client_email)) {
+    throw new Error("Homeworld indexing service account could not verify Homeoffice-Teilzeit ownership.");
+  }
+  console.log("Google Search Console ownership verified for Homeoffice-Teilzeit.");
+} else {
+  console.log("Google Search Console ownership already verified for Homeoffice-Teilzeit.");
+}
+
 
 const response = await fetch(API, { headers: { "accept": "application/json" } });
 if (!response.ok) throw new Error(`Homeworld jobs API returned HTTP ${response.status}`);
@@ -45,6 +79,25 @@ for (const job of payload.jobs) {
   const url = `${SITE}/stellenangebot/${encodeURIComponent(job.id)}`;
   current[url] = JSON.stringify({ title: job.title, company: job.company, location: job.location, employment_type: job.employment_type, workplace: job.workplace, description: job.description, apply_email: job.apply_email, apply_url: job.apply_url, created_at: job.created_at });
 }
+// Add every individual Homeoffice-Teilzeit URL from the public sitemap.
+// Validate that each fetched page really contains JobPosting structured data.
+const homeOfficeSitemapResponse = await fetch(`${HOME_OFFICE_SITE}/sitemap.xml`, { cache: "no-store" });
+if (!homeOfficeSitemapResponse.ok) throw new Error(`Homeoffice sitemap returned HTTP ${homeOfficeSitemapResponse.status}`);
+const homeOfficeSitemap = await homeOfficeSitemapResponse.text();
+for (const match of homeOfficeSitemap.matchAll(/<loc>\\s*(https?:[^<]+?)\\s*<\\/loc>/gi)) {
+  let parsed;
+  try { parsed = new URL(match[1]); } catch { continue; }
+  if (parsed.origin !== HOME_OFFICE_SITE || !parsed.pathname.startsWith("/stellenangebot/")) continue;
+  const pageResponse = await fetch(parsed.href, { cache: "no-store" });
+  if (!pageResponse.ok) throw new Error(`Homeoffice listing returned HTTP ${pageResponse.status}: ${parsed.href}`);
+  const pageHtml = await pageResponse.text();
+  if (!pageHtml.includes('"@type":"JobPosting"') && !pageHtml.includes('"@type": "JobPosting"')) {
+    throw new Error(`Homeoffice listing is missing JobPosting structured data: ${parsed.href}`);
+  }
+  current[parsed.href] = createHash("sha256").update(pageHtml).digest("hex");
+}
+console.log("Homeoffice-Teilzeit listing URLs included:", Object.keys(current).filter(url => url.startsWith(HOME_OFFICE_SITE + "/stellenangebot/")).length);
+
 const statePath = "indexing-state.json";
 const previous = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, "utf8")) : {};
 let sent = 0;
