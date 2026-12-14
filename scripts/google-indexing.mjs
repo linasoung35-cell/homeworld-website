@@ -84,7 +84,7 @@ for (const job of payload.jobs) {
 const homeOfficeSitemapResponse = await fetch(`${HOME_OFFICE_SITE}/sitemap.xml`, { cache: "no-store" });
 if (!homeOfficeSitemapResponse.ok) throw new Error(`Homeoffice sitemap returned HTTP ${homeOfficeSitemapResponse.status}`);
 const homeOfficeSitemap = await homeOfficeSitemapResponse.text();
-for (const match of homeOfficeSitemap.matchAll(/<loc>\\s*(https?:[^<]+?)\\s*<\\/loc>/gi)) {
+for (const match of homeOfficeSitemap.matchAll(/<loc>\s*(https?:[^<]+?)\s*<\/loc>/gi)) {
   let parsed;
   try { parsed = new URL(match[1]); } catch { continue; }
   if (parsed.origin !== HOME_OFFICE_SITE || !parsed.pathname.startsWith("/stellenangebot/")) continue;
