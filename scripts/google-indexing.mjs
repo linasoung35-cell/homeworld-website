@@ -1,3 +1,4 @@
+// One-time re-notification after server-side SEO and canonical updates.
 import { google } from "googleapis";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
