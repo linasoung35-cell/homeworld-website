@@ -1,5 +1,6 @@
 import { google } from "googleapis";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 
 const SITE = "https://homeworld-jobs.pages.dev";
 const API = SITE + "/api/jobs";
@@ -53,6 +54,14 @@ for (const [url, fingerprint] of Object.entries(current)) {
   console.log(`Google accepted notification: URL_UPDATED ${url}`);
   sent++;
 }
+// The sitemap includes two fixed slug-based pages in addition to database IDs.
+// Include their source content in the fingerprint so changes trigger a fresh notice.
+for (const slug of ["online-angebotsbetreuung", "verkaufsbetreuung-flexibel"]) {
+  const url = `${SITE}/stellenangebot/${slug}`;
+  const source = fs.readFileSync(`functions/stellenangebot/${slug}.js`, "utf8");
+  current[url] = createHash("sha256").update(source).digest("hex");
+}
+
 for (const url of Object.keys(previous)) {
   if (Object.hasOwn(current, url)) continue;
   await indexing.urlNotifications.publish({ requestBody: { url, type: "URL_DELETED" } });
