@@ -32,6 +32,10 @@ jobs:
           node-version: "22"
       - name: Install Google API client
         run: npm install googleapis
+      - name: Identify the Google indexing service account
+        env:
+          GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON }}
+        run: node -e "const c=JSON.parse(process.env.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON); console.log('Google indexing service account:', c.client_email)"
       - name: Notify Google about changed published JobPosting pages
         env:
           GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON }}
