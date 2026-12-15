@@ -1,4 +1,5 @@
 const title = "Mitarbeiter/in (m/w/d) für schriftliche Kundenbetreuung und Bestellabwicklung – 100 % Homeoffice";
+const seoTitle = "Verkaufsbetreuung | HOMEWORLD Jobs";
 const intro = "Für unseren Online-Vertrieb suchen wir Unterstützung bei der schriftlichen Betreuung von Kaufinteressenten und der zuverlässigen Abwicklung von Kaufanfragen und Bestellungen. Es geht hauptsächlich um Kundenservice und Organisation – nicht um Telefonverkauf.";
 const duties = ["Schriftliche Beantwortung von Kundenanfragen","Begleitung von Interessenten bei Fragen zu Produkten","Unterstützung bei Bestellungen und Kaufabwicklung","Nachverfolgung offener Anfragen und Bestellschritte","Aktualisierung vorhandener Online-Angebote"];
 const benefits = ["100 % Homeoffice – vollständig von zu Hause","Freie und flexible Zeiteinteilung, bevorzugt nachmittags bis abends","Als Nebentätigkeit neben dem Hauptberuf möglich","Keine Mindeststunden, keine festen Schichten","Kein Mindestverkauf und keine vorgeschriebenen Verkaufszahlen","Keine Investitionskosten und kein Startkapital","Smartphone und Internet reichen aus","Keine Telefonate, keine Kaltakquise","Wir stellen Produktinformationen, Bilder und Vorlagen bereit","Versand und Logistik werden vollständig übernommen"];
@@ -9,7 +10,7 @@ export async function onRequestGet() {
   const list = items => items.map(item => '<li>' + esc(item) + '</li>').join('');
   const html = `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="index,follow"><title>${esc(title)}</title>
+<meta name="robots" content="index,follow"><title>${esc(seoTitle)}</title>
 <meta name="description" content="${esc(intro.slice(0,155))}">
 <link rel="canonical" href="https://homeworld-jobs.pages.dev/stellenangebot/verkaufsbetreuung-flexibel">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>
