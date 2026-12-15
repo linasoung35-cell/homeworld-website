@@ -1,4 +1,5 @@
 const title = "Mitarbeiter/in (m/w/d) für digitale Angebots- und Produktpflege – 100 % Homeoffice";
+const seoTitle = "Online-Angebotsbetreuung | HOMEWORLD Jobs";
 const intro = "Wir suchen zuverlässige Unterstützung für die Betreuung unserer Online-Angebote und die schriftliche Kundenkommunikation. Der Schwerpunkt liegt auf Kundenanfragen, Interessentenbetreuung und der Unterstützung bei der Kauf- und Bestellabwicklung.";
 const duties = ["Schriftliche Beantwortung eingehender Kundenanfragen","Betreuung von Interessenten bei Produktfragen","Unterstützung bei Kauf- und Bestellabwicklung","Pflege und Aktualisierung von Online-Angeboten","Weitergabe bereitgestellter Produktinformationen"];
 const benefits = ["100 % Homeoffice – deutschlandweit","Flexible Zeiteinteilung, besonders nachmittags und abends","Gut neben einem Hauptberuf ausübbar","Keine Mindeststunden und kein Mindestverkauf","Keine Investitionskosten, Gebühren oder Startkapital","Ein Smartphone mit Internetzugang reicht aus","Keine Telefonate und keine Kaltakquise; Kommunikation schriftlich","Produktinformationen, Bilder und Vorlagen werden gestellt","Versand, Lagerhaltung und Logistik übernehmen wir"];
@@ -9,7 +10,7 @@ export async function onRequestGet() {
   const list = items => items.map(item => '<li>' + esc(item) + '</li>').join('');
   const html = `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="index,follow"><title>${esc(title)}</title>
+<meta name="robots" content="index,follow"><title>${esc(seoTitle)}</title>
 <meta name="description" content="${esc(intro.slice(0,155))}">
 <link rel="canonical" href="https://homeworld-jobs.pages.dev/stellenangebot/online-angebotsbetreuung">
 <script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>
