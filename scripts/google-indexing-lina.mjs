@@ -7,7 +7,7 @@ const API = SITE + "/api/listings";
 const KEY = process.env.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON;
 if (!KEY) throw new Error("Missing GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON repository secret.");
 
-const normalizedKey = KEY.trim().replace(/^\x60{3}(?:json)?\\s*/i, "").replace(/\\s*\x60{3}$/, "").trim();
+const normalizedKey = KEY.trim().replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/, "").trim();
 let account;
 try { account = JSON.parse(normalizedKey); }
 catch (error) { throw new Error("Google service-account secret is not valid JSON: " + error.message); }
