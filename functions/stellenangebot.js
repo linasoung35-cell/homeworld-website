@@ -20,8 +20,11 @@ const page = (job, url) => {
   const posted = dateOnly(job.created_at);
   const modified = dateOnly(job.updated_at || job.created_at);
   const amountText = String(job.salary || "");
-  const amountMatch = amountText.match(/[0-9]+(?:[.,][0-9]+)?/);
-  const amount = amountMatch ? Number(amountMatch[0].replace(",", ".")) : NaN;
+  const amountMatch = amountText.match(/[0-9][0-9.,]*/);
+  const normalizedAmount = amountMatch
+    ? amountMatch[0].replace(/\.(?=\d{3}(?:\D|$))/g, "").replace(",", ".")
+    : "";
+  const amount = normalizedAmount ? Number(normalizedAmount) : NaN;
   const schema = {
     "@context": "https://schema.org",
     "@type": "JobPosting",
