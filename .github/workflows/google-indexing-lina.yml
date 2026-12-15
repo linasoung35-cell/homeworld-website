@@ -1,0 +1,46 @@
+name: Automatically notify Google about Lina Online Shop listings
+
+on:
+  schedule:
+    - cron: "47 * * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/google-indexing-lina.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lina-online-shop-google-indexing
+  cancel-in-progress: false
+
+jobs:
+  indexing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Lina Online Shop branch
+        uses: actions/checkout@v4
+        with:
+          ref: netlify-homeworld-jobportal
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Google API client
+        run: npm install googleapis
+      - name: Notify Google about changed published JobPosting pages
+        env:
+          GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/google-indexing-lina.mjs
+      - name: Save indexing state on Lina branch
+        run: |
+          if [[ -n "$(git status --porcelain indexing-state-lina.json)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add indexing-state-lina.json
+            git commit -m "Save Lina Online Shop Google indexing state"
+            git push origin HEAD:netlify-homeworld-jobportal
+          fi
