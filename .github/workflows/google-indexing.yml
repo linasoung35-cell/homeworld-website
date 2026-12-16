@@ -6,6 +6,10 @@ on:
       - main
     paths:
       - "scripts/google-indexing.mjs"
+      - "functions/stellenangebot/**"
+      - "functions/sitemap.xml.js"
+      - "functions/_middleware.js"
+      - "robots.txt"
       - ".github/workflows/google-indexing.yml"
   workflow_dispatch:
   schedule:
