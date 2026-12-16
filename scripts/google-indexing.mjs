@@ -1,10 +1,9 @@
-// One-time re-notification after server-side SEO and canonical updates.
+// Notify Google about published Homeworld job pages listed in the live sitemap.
 import { google } from "googleapis";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 
 const SITE = "https://homeworld-jobs.pages.dev";
-const API = SITE + "/api/jobs";
 const KEY = process.env.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON;
 if (!KEY) throw new Error("Missing GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON secret");
 
@@ -26,31 +25,49 @@ for (const candidate of candidates) {
     try { account = JSON.parse(repaired); break; } catch (secondError) { parseError = secondError; }
   }
 }
-if (!account) throw new Error("GitHub secret is not parseable service-account JSON. Secret length: " + KEY.length + "; first character code: " + KEY.charCodeAt(0) + "; JSON parse detail: " + (parseError ? parseError.message : "no JSON object found") + ". Do not share the secret in chat.");
+if (!account) throw new Error("GitHub secret is not parseable service-account JSON. JSON parse detail: " + (parseError ? parseError.message : "no JSON object found") + ". Do not share the secret in chat.");
 if (!account.client_email || !account.private_key) throw new Error("Service-account JSON is missing client_email or private_key");
-if (account.client_email !== "homeworld-indexing@homeworld-jobs.iam.gserviceaccount.com") throw new Error("Wrong service account: Homeworld indexing must use homeworld-indexing@homeworld-jobs.iam.gserviceaccount.com, not another project key.");
+if (account.client_email !== "homeworld-indexing@homeworld-jobs.iam.gserviceaccount.com") throw new Error("Wrong service account: Homeworld indexing must use homeworld-indexing@homeworld-jobs.iam.gserviceaccount.com.");
 const auth = new google.auth.GoogleAuth({
   credentials: account,
   scopes: ["https://www.googleapis.com/auth/indexing"],
 });
 const indexing = google.indexing({ version: "v3", auth });
 
-const response = await fetch(API, { headers: { "accept": "application/json" } });
-if (!response.ok) throw new Error(`Homeworld jobs API returned HTTP ${response.status}`);
-const payload = await response.json();
-if (!Array.isArray(payload.jobs)) throw new Error("Unexpected Homeworld jobs API response");
-
-const current = {};
-for (const job of payload.jobs) {
-  if (job?.id == null) continue;
-  const url = `${SITE}/stellenangebot/${encodeURIComponent(job.id)}`;
-  current[url] = JSON.stringify({ title: job.title, company: job.company, location: job.location, employment_type: job.employment_type, workplace: job.workplace, description: job.description, apply_email: job.apply_email, apply_url: job.apply_url, created_at: job.created_at });
+// The live sitemap is generated from the same D1 approved-listings table as the site.
+const sitemapResponse = await fetch(SITE + "/sitemap.xml", { headers: { accept: "application/xml" } });
+if (!sitemapResponse.ok) throw new Error(`Homeworld sitemap returned HTTP ${sitemapResponse.status}`);
+const sitemap = await sitemapResponse.text();
+if (!sitemap.includes("<urlset") || !sitemap.includes("</urlset>")) {
+  throw new Error("Homeworld sitemap is not a complete XML urlset");
 }
-// Preserve the two fixed slug-based JobPosting pages listed in the sitemap.
-for (const slug of ["online-angebotsbetreuung", "verkaufsbetreuung-flexibel"]) {
-  const url = `${SITE}/stellenangebot/${slug}`;
-  const source = fs.readFileSync(`functions/stellenangebot/${slug}.js`, "utf8");
-  current[url] = createHash("sha256").update(source).digest("hex");
+const countMatch = sitemap.match(/<!--\s*approved-job-count:(\d+)\s*-->/);
+if (!countMatch) throw new Error("Sitemap is missing its approved-job-count safety marker");
+const expectedApprovedCount = Number(countMatch[1]);
+const urls = [...sitemap.matchAll(/<loc>(https:\/\/[^<]+)<\/loc>/g)]
+  .map((match) => match[1].trim())
+  .filter((url) => {
+    if (!url.startsWith(SITE + "/stellenangebot/")) return false;
+    const path = new URL(url).pathname;
+    return /^\/stellenangebot\/(?:[1-9]\d*|online-angebotsbetreuung|verkaufsbetreuung-flexibel)$/.test(path);
+  });
+const numericCount = urls.filter((url) => /^\/stellenangebot\/[1-9]\d*$/.test(new URL(url).pathname)).length;
+if (numericCount !== expectedApprovedCount) {
+  throw new Error(`Sitemap safety check failed: expected ${expectedApprovedCount} approved job URLs but found ${numericCount}`);
+}
+if (!urls.some((url) => url.endsWith("/online-angebotsbetreuung")) ||
+    !urls.some((url) => url.endsWith("/verkaufsbetreuung-flexibel"))) {
+  throw new Error("Sitemap is missing one or more fixed Homeworld job pages");
+}
+
+// Fetch every listed job page before sending notifications or removing old URLs from state.
+const current = {};
+for (const url of [...new Set(urls)]) {
+  const response = await fetch(url, { headers: { accept: "text/html" } });
+  if (!response.ok) throw new Error(`Published job page returned HTTP ${response.status}: ${url}`);
+  const html = await response.text();
+  if (!/<html[\s>]/i.test(html)) throw new Error(`Published job page did not return HTML: ${url}`);
+  current[url] = createHash("sha256").update(html).digest("hex");
 }
 
 const statePath = "indexing-state.json";
@@ -69,4 +86,4 @@ for (const url of Object.keys(previous)) {
   sent++;
 }
 fs.writeFileSync(statePath, JSON.stringify(current, null, 2) + "\n");
-console.log(`Homeworld indexing complete: ${sent} notifications sent; ${Object.keys(current).length} approved listings checked.`);
+console.log(`Homeworld indexing complete: ${sent} notifications sent; ${expectedApprovedCount} approved listings and ${urls.length} job pages checked from the live sitemap.`);
