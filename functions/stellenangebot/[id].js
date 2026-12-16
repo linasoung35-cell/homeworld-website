@@ -87,7 +87,7 @@ ${modified?'<p class="meta">Zuletzt aktualisiert: '+new Date(modified).toLocaleD
 <section class="description" aria-label="Stellenbeschreibung">${descriptionHtml(j.description)}</section>
 <p><a class="btn" href="${esc(apply)}">Jetzt bewerben</a></p>
 <p class="meta">Aufrufe dieser Anzeige: <strong id="jobViewCount">…</strong></p>
-<nav class="more" aria-label="Weitere Navigation"><a href="/#stellenangebote">Alle Stellenangebote ansehen</a><a href="/">Zur Startseite</a></nav>
+<nav class="more" aria-label="Weitere Navigation"><a href="/stellenangebote">Alle Stellenangebote ansehen</a><a href="/">Zur Startseite</a></nav>
 </article></main>
 <script>(async()=>{const el=document.getElementById('jobViewCount');try{const r=await fetch('/api/visitor-count?jobId=${id}',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();el.textContent=Number(d.count).toLocaleString('de-DE')}catch(e){el.textContent='–'}})();</script>
 </body></html>`;
