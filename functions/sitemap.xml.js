@@ -1,14 +1,27 @@
 const SITE = "https://homeworld-jobs.pages.dev";
+
 const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;"
 }[c]));
 
-export async function onRequestGet({ env }) {
-  if (!env.DB) {
-    return new Response("Sitemap database is unavailable", { status: 503 });
-  }
+function buildXml(items, approvedCount = 0) {
+  const unique = [...new Map(items.map((item) => [item.loc, item])).values()];
+  return (
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    `<!-- approved-job-count:${approvedCount} -->\n` +
+    unique.map((item) =>
+      "  <url><loc>" + esc(item.loc) + "</loc>" +
+      (item.lastmod ? "<lastmod>" + item.lastmod + "</lastmod>" : "") +
+      "<changefreq>weekly</changefreq>" +
+      "<priority>" + item.priority + "</priority></url>"
+    ).join("\n") +
+    "\n</urlset>"
+  );
+}
 
-  const urls = [
+function baseUrls() {
+  return [
     { loc: SITE + "/", lastmod: null, priority: "1.0" },
     ...["online-angebotsbetreuung", "verkaufsbetreuung-flexibel"].map((slug) => ({
       loc: SITE + "/stellenangebot/" + slug,
@@ -16,6 +29,26 @@ export async function onRequestGet({ env }) {
       priority: "0.8"
     }))
   ];
+}
+
+function xmlResponse(xml, fallback = false) {
+  return new Response(xml, {
+    status: 200,
+    headers: {
+      "content-type": "application/xml; charset=utf-8",
+      "cache-control": fallback ? "no-store" : "public, max-age=300",
+      ...(fallback ? { "x-sitemap-fallback": "database-unavailable" } : {})
+    }
+  });
+}
+
+export async function onRequestGet({ env }) {
+  const urls = baseUrls();
+
+  if (!env.DB) {
+    console.error("HOMEWORLD JOBS sitemap: D1 binding DB is unavailable; serving fallback sitemap.");
+    return xmlResponse(buildXml(urls), true);
+  }
 
   try {
     const { results: columns = [] } = await env.DB
@@ -41,27 +74,9 @@ export async function onRequestGet({ env }) {
       });
     }
 
-    const unique = [...new Map(urls.map((item) => [item.loc, item])).values()];
-    const xml =
-      '<?xml version="1.0" encoding="UTF-8"?>\n' +
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-      `<!-- approved-job-count:${results.length} -->\n` +
-      unique.map((item) =>
-        "  <url><loc>" + esc(item.loc) + "</loc>" +
-        (item.lastmod ? "<lastmod>" + item.lastmod + "</lastmod>" : "") +
-        "<changefreq>weekly</changefreq>" +
-        "<priority>" + item.priority + "</priority></url>"
-      ).join("\n") +
-      "\n</urlset>";
-
-    return new Response(xml, {
-      headers: {
-        "content-type": "application/xml; charset=utf-8",
-        "cache-control": "public, max-age=300"
-      }
-    });
+    return xmlResponse(buildXml(urls, results.length));
   } catch (error) {
-    console.error("HOMEWORLD JOBS sitemap database query failed:", error);
-    return new Response("Sitemap could not be generated", { status: 503 });
+    console.error("HOMEWORLD JOBS sitemap database query failed; serving fallback sitemap:", error);
+    return xmlResponse(buildXml(urls), true);
   }
 }
