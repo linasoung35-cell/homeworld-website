@@ -23,6 +23,7 @@ function buildXml(items, approvedCount = 0) {
 function baseUrls() {
   return [
     { loc: SITE + "/", lastmod: null, priority: "1.0" },
+    { loc: SITE + "/stellenangebote", lastmod: null, priority: "0.9" },
     ...["online-angebotsbetreuung", "verkaufsbetreuung-flexibel"].map((slug) => ({
       loc: SITE + "/stellenangebot/" + slug,
       lastmod: null,
