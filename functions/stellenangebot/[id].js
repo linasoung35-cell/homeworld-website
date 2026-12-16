@@ -33,8 +33,10 @@ export async function onRequestGet({request,params,env}) {
   const workplace=String(j.workplace||"").trim();
   const origin=new URL(request.url).origin;
   const canonical=origin+"/stellenangebot/"+id;
-  const shortTitle=title.replace(/^Mitarbeiter\/in\s*\(m\/w\/d\)\s*/i,"").slice(0,42).trim();
-  const seoTitle=(shortTitle||title.slice(0,42))+" | HOMEWORLD JOBS";
+  const rawShortTitle=title.replace(/^Mitarbeiter\/in\s*\(m\/w\/d\)\s*/i,"").trim();
+  const cutTitle=rawShortTitle.slice(0,42);
+  const shortTitle=(cutTitle.length<rawShortTitle.length?cutTitle.slice(0,Math.max(1,cutTitle.lastIndexOf(" "))):cutTitle).trim();
+  const seoTitle=(shortTitle||rawShortTitle.slice(0,42))+" | HOMEWORLD JOBS";
   const description=String(j.description||"").replace(/\s+/g," ").trim();
   const metaDescription=(description||title+" bei "+company+" – Stellenangebot auf HOMEWORLD JOBS.").slice(0,155);
   const created=isoDate(j.created_at);
