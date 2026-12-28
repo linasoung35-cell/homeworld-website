@@ -27,16 +27,14 @@ export async function onRequestGet({request,params,env}) {
   if(!j)return new Response("Stellenangebot nicht gefunden",{status:404});
 
   const title=String(j.title||"Stellenangebot").trim();
-  const company=String(j.company||"HOMEWORLD JOBS").trim();
+  const company="Homeworld Jobs";
   const location=String(j.location||"Deutschlandweit").trim();
   const employment=String(j.employment_type||"Beschäftigungsart nach Vereinbarung").trim();
   const workplace=String(j.workplace||"").trim();
   const origin=new URL(request.url).origin;
   const canonical=origin+"/stellenangebot/"+id;
-  const rawShortTitle=title.replace(/^Mitarbeiter\/in\s*\(m\/w\/d\)\s*/i,"").trim();
-  const cutTitle=rawShortTitle.slice(0,42);
-  const shortTitle=(cutTitle.length<rawShortTitle.length?cutTitle.slice(0,Math.max(1,cutTitle.lastIndexOf(" "))):cutTitle).trim();
-  const seoTitle=(shortTitle||rawShortTitle.slice(0,42))+" | HOMEWORLD JOBS";
+  const shortTitle=title.length>42?title.slice(0,39).trimEnd()+"…":title;
+  const seoTitle=shortTitle+" | HOMEWORLD JOBS";
   const description=String(j.description||"").replace(/\s+/g," ").trim();
   const metaDescription=(description||title+" bei "+company+" – Stellenangebot auf HOMEWORLD JOBS.").slice(0,155);
   const created=isoDate(j.created_at);
