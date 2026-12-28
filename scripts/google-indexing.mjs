@@ -72,12 +72,24 @@ for (const url of [...new Set(urls)]) {
 
 const statePath = "indexing-state.json";
 const previous = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, "utf8")) : {};
+const now = Date.now();
+const retryAfterMs = 24 * 60 * 60 * 1000;
 let sent = 0;
+const nextState = {};
 for (const [url, fingerprint] of Object.entries(current)) {
-  if (previous[url] === fingerprint) continue;
+  const prior = previous[url];
+  const priorFingerprint = typeof prior === "string" ? prior : prior?.fingerprint;
+  const lastNotifiedAt = typeof prior === "object" && prior ? Date.parse(prior.lastNotifiedAt || "") : NaN;
+  const unchanged = priorFingerprint === fingerprint;
+  const retryDue = !Number.isFinite(lastNotifiedAt) || now - lastNotifiedAt >= retryAfterMs;
+  if (unchanged && !retryDue) {
+    nextState[url] = prior;
+    continue;
+  }
   await indexing.urlNotifications.publish({ requestBody: { url, type: "URL_UPDATED" } });
-  console.log(`Google accepted notification: URL_UPDATED ${url}`);
+  console.log(`Google accepted notification: URL_UPDATED ${url}${unchanged ? " (24-hour retry)" : ""}`);
   sent++;
+  nextState[url] = { fingerprint, lastNotifiedAt: new Date(now).toISOString() };
 }
 for (const url of Object.keys(previous)) {
   if (Object.hasOwn(current, url)) continue;
@@ -85,5 +97,5 @@ for (const url of Object.keys(previous)) {
   console.log(`Google accepted notification: URL_DELETED ${url}`);
   sent++;
 }
-fs.writeFileSync(statePath, JSON.stringify(current, null, 2) + "\n");
+fs.writeFileSync(statePath, JSON.stringify(nextState, null, 2) + "\n");
 console.log(`Homeworld indexing complete: ${sent} notifications sent; ${expectedApprovedCount} approved listings and ${urls.length} job pages checked from the live sitemap.`);
