@@ -5,6 +5,7 @@ import { readFile, writeFile } from "node:fs/promises";
 const SITE = "https://lina-online-shop-stellenportal.pages.dev";
 const API = SITE + "/api/listings";
 const KEY = process.env.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON;
+const RETRY_INTERVAL_MS = 24 * 60 * 60 * 1000;
 if (!KEY) throw new Error("Missing GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON repository secret.");
 
 const normalizedKey = KEY.trim().replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/, "").trim();
@@ -29,6 +30,7 @@ let previous = {};
 try { previous = JSON.parse(await readFile(statePath, "utf8")); } catch {}
 const current = {};
 let sent = 0, unchanged = 0, failed = 0;
+const now = Date.now();
 
 for (const row of rows) {
   if (String(row.status || "").toLowerCase() !== "published" || row.id == null) continue;
@@ -43,20 +45,26 @@ for (const row of rows) {
     status: row.status ?? ""
   })).digest("hex");
 
-  if (previous[url]?.fingerprint === fingerprint) {
-    current[url] = { fingerprint, active: true };
+  const old = previous[url];
+  const unchangedContent = old?.fingerprint === fingerprint;
+  const lastNotifiedAt = old?.lastNotifiedAt ? Date.parse(old.lastNotifiedAt) : 0;
+  const retryDue = !Number.isFinite(lastNotifiedAt) || !lastNotifiedAt || now - lastNotifiedAt >= RETRY_INTERVAL_MS;
+
+  if (unchangedContent && !retryDue) {
+    current[url] = { ...old, fingerprint, active: true };
     unchanged++;
     continue;
   }
+
   try {
     await indexing.urlNotifications.publish({ requestBody: { url, type: "URL_UPDATED" } });
-    current[url] = { fingerprint, active: true };
+    current[url] = { fingerprint, active: true, lastNotifiedAt: new Date().toISOString() };
     sent++;
-    console.log("Google accepted URL_UPDATED notification:", url);
+    console.log(`Google accepted URL_UPDATED notification: ${url}${unchangedContent ? " (24-hour retry)" : " (new or changed listing)"}`);
   } catch (error) {
     failed++;
     console.error("Google notification failed:", url, error.message);
-    if (previous[url]) current[url] = previous[url];
+    if (old) current[url] = old;
   }
 }
 
@@ -64,7 +72,7 @@ for (const [url, old] of Object.entries(previous)) {
   if (old.active && !current[url]) {
     try {
       await indexing.urlNotifications.publish({ requestBody: { url, type: "URL_DELETED" } });
-      current[url] = { ...old, active: false };
+      current[url] = { ...old, active: false, lastNotifiedAt: new Date().toISOString() };
       sent++;
       console.log("Google accepted URL_DELETED notification:", url);
     } catch (error) {
@@ -77,6 +85,6 @@ for (const [url, old] of Object.entries(previous)) {
   }
 }
 
-await writeFile(statePath, JSON.stringify(current, null, 2) + "\\n");
-console.log(`Lina Online Shop: ${rows.length} public listing records; ${sent} notifications; ${unchanged} unchanged; ${failed} failed.`);
+await writeFile(statePath, JSON.stringify(current, null, 2) + "\n");
+console.log(`Lina Online Shop: ${rows.length} public listing records; ${sent} notifications; ${unchanged} unchanged and not yet due; ${failed} failed.`);
 if (failed) process.exitCode = 1;
