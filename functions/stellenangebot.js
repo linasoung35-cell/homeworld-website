@@ -35,7 +35,7 @@ const page = (job, url) => {
     employmentType: "PART_TIME",
     hiringOrganization: {
       "@type": "Organization",
-      name: "Homeworld GmbH",
+      name: "Lina Online Shop",
       sameAs: "https://lina-online-shop-stellenportal.pages.dev/"
     },
     jobLocationType: "TELECOMMUTE",
@@ -101,7 +101,7 @@ h2{font-size:23px;margin:0 0 12px;color:var(--gold2)}p{color:var(--muted)}
 <h2>Interesse?</h2>
 <p>Wir freuen uns auf deine Nachricht. Bitte stelle dich kurz vor und teile uns mit, warum die Tätigkeit für dich interessant ist.</p>
 <p><a class="apply" href="mailto:lina.soung35@gmail.com?subject=${encodeURIComponent("Bewerbung – " + title)}">Jetzt per E-Mail bewerben</a></p>
-<p class="small">Arbeitgeber: Homeworld GmbH · Deutschland · 100 % Remote</p>
+<p class="small">Arbeitgeber: Lina Online Shop · Deutschland · 100 % Remote</p>
 </section>
 </main>
 <footer><div class="wrap"><a href="/">Lina Online Shop</a> · <a href="mailto:lina.soung35@gmail.com">Kontakt</a> · <a href="/datenschutz.html">Datenschutz</a></div></footer>
