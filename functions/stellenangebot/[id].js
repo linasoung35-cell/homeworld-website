@@ -27,7 +27,8 @@ export async function onRequestGet({request,params,env}) {
   if(!j)return new Response("Stellenangebot nicht gefunden",{status:404});
 
   const title=String(j.title||"Stellenangebot").trim();
-  const company="Homeworld Jobs";
+  const storedCompany=String(j.company||"").trim();
+  const company=!storedCompany||/^(lina online shop|homeworld jobs)$/i.test(storedCompany)?"Homeworld Jobs":storedCompany;
   const location=String(j.location||"Deutschlandweit").trim();
   const employment=String(j.employment_type||"Beschäftigungsart nach Vereinbarung").trim();
   const workplace=String(j.workplace||"").trim();
