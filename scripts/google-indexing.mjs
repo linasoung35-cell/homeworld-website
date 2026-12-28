@@ -91,11 +91,13 @@ for (const [url, fingerprint] of Object.entries(current)) {
   sent++;
   nextState[url] = { fingerprint, lastNotifiedAt: new Date(now).toISOString() };
 }
-for (const url of Object.keys(previous)) {
-  if (Object.hasOwn(current, url)) continue;
-  await indexing.urlNotifications.publish({ requestBody: { url, type: "URL_DELETED" } });
-  console.log(`Google accepted notification: URL_DELETED ${url}`);
-  sent++;
+// Do not infer job deletion from a temporarily incomplete sitemap.
+// Preserve prior entries and never send URL_DELETED automatically.
+for (const [url, prior] of Object.entries(previous)) {
+  if (!Object.hasOwn(current, url)) {
+    nextState[url] = prior;
+    console.warn(`Preserving prior indexing state without URL_DELETED: ${url}`);
+  }
 }
 fs.writeFileSync(statePath, JSON.stringify(nextState, null, 2) + "\n");
 console.log(`Homeworld indexing complete: ${sent} notifications sent; ${expectedApprovedCount} approved listings and ${urls.length} job pages checked from the live sitemap.`);
