@@ -20,8 +20,8 @@ export async function onRequestPost({request,env}) {
     for(const k of required) if(typeof b[k]!=="string"||!b[k].trim()) return json({error:"Bitte füllen Sie alle Pflichtfelder aus."},400);
     if(b.consent!==true) return json({error:"Bitte bestätigen Sie die Veröffentlichungsberechtigung."},400);
     if(b.title.length>120||b.company.length>120||b.location.length>120||b.email.length>190||b.description.length<40||b.description.length>10000) return json({error:"Ein oder mehrere Felder haben eine ungültige Länge."},400);
-    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(b.email)) return json({error:"Bitte geben Sie eine gültige E-Mail-Adresse ein."},400);
-    if(b.applyUrl&&!/^https:\\/\\//i.test(b.applyUrl)) return json({error:"Bewerbungslinks müssen mit https:// beginnen."},400);
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email)) return json({error:"Bitte geben Sie eine gültige E-Mail-Adresse ein."},400);
+    if(b.applyUrl&&!/^https:\/\//i.test(b.applyUrl)) return json({error:"Bewerbungslinks müssen mit https:// beginnen."},400);
     const result=await env.DB.prepare("INSERT INTO jobs (title,company,location,employment_type,workplace,description,apply_email,apply_url,status,created_at) VALUES (?,?,?,?,?,?,?,?, 'pending',datetime('now'))")
       .bind(b.title.trim(),b.company.trim(),b.location.trim(),b.employmentType,b.workplace||"Vor Ort",b.description.trim(),b.email.trim(),(b.applyUrl||"").trim()).run();
     return json({ok:true,id:result.meta?.last_row_id},201);
