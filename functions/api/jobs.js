@@ -11,7 +11,7 @@ export async function onRequestGet({request,env}) {
   if(type){sql+=" AND employment_type=?";args.push(type);}
   if(filter){sql+=" AND (workplace=? OR employment_type=?)";args.push(filter,filter);}
   sql+=" ORDER BY created_at DESC LIMIT 100";
-  try{const {results}=await env.DB.prepare(sql).bind(...args).all();const jobs=(results||[]).map(job=>({...job,company:portalCompany(job.company)}));return json({jobs});}catch(e){return json({error:"Stellenangebote konnten nicht geladen werden."},500);}
+  try{const {results}=await env.DB.prepare(sql).bind(...args).all();const jobs=(results||[]).map(job=>({...job,company:"Homeworld Jobs"}));return json({jobs});}catch(e){return json({error:"Stellenangebote konnten nicht geladen werden."},500);}
 }
 export async function onRequestPost({request,env}) {
   if(!env.DB) return json({error:"Die Datenbank ist noch nicht eingerichtet."},503);
