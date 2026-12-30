@@ -9,6 +9,9 @@ on:
       - netlify-homeworld-jobportal
     paths:
       - "scripts/google-indexing-lina.mjs"
+      - "functions/**"
+      - "index.html"
+      - "robots.txt"
       - ".github/workflows/google-indexing-lina.yml"
 
 permissions:
