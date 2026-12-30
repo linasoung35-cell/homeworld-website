@@ -115,7 +115,8 @@ for (const url of [...new Set(urls)]) {
   if (!response.ok) throw new Error(`Published job page returned HTTP ${response.status}: ${url}`);
   const html = await response.text();
   if (!/<html[\s>]/i.test(html)) throw new Error(`Published job page did not return HTML: ${url}`);
-  current[url] = createHash("sha256").update(html).digest("hex");
+  // Bump this marker when server-rendered SEO metadata changes so Google is notified once.
+  current[url] = createHash("sha256").update("homeworld-seo-metadata-v2\\n" + html).digest("hex");
 }
 
 const statePath = "indexing-state.json";
