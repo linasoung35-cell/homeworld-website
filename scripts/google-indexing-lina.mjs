@@ -68,20 +68,12 @@ for (const row of rows) {
   }
 }
 
+// A temporarily incomplete API response must never be treated as proof that a
+// published listing was removed. Preserve prior URLs; deletions are handled manually.
 for (const [url, old] of Object.entries(previous)) {
-  if (old.active && !current[url]) {
-    try {
-      await indexing.urlNotifications.publish({ requestBody: { url, type: "URL_DELETED" } });
-      current[url] = { ...old, active: false, lastNotifiedAt: new Date().toISOString() };
-      sent++;
-      console.log("Google accepted URL_DELETED notification:", url);
-    } catch (error) {
-      failed++;
-      console.error("Google deletion notification failed:", url, error.message);
-      current[url] = old;
-    }
-  } else if (!current[url] && old.active === false) {
+  if (!current[url]) {
     current[url] = old;
+    console.warn("Preserving previously known URL without URL_DELETED:", url);
   }
 }
 
