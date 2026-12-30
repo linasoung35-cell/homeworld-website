@@ -15,6 +15,11 @@ const dateOnly = value => {
 
 const page = (job, url) => {
   const title = String(job.title || "Stellenangebot").trim();
+  const seoTitleBase = title.split(/\\s+/).reduce((acc, word) => {
+    const next = [acc, word].filter(Boolean).join(" ");
+    return next.length <= 39 ? next : acc;
+  }, "");
+  const seoTitle = (seoTitleBase || title.slice(0, 39)) + " | Lina Online Shop";
   const description = plain(job.description);
   const metaDescription = (description || title).slice(0, 155);
   const posted = dateOnly(job.created_at);
@@ -75,7 +80,7 @@ const page = (job, url) => {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} | Lina Online Shop</title>
+<title>${esc(seoTitle)}</title>
 <meta name="description" content="${esc(metaDescription)}">
 <link rel="canonical" href="${esc(url)}">
 <meta name="robots" content="index,follow">
