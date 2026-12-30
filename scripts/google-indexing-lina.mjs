@@ -83,6 +83,7 @@ for (const row of rows) {
   if (String(row.status || "").toLowerCase() !== "published" || row.id == null) continue;
   const url = `${SITE}/stellenangebot?id=${encodeURIComponent(row.id)}`;
   const fingerprint = createHash("sha256").update(JSON.stringify({
+    seoTemplateVersion: "lina-jobposting-schema-v2",
     title: row.title ?? "",
     category: row.category ?? "",
     location: row.location ?? "",
