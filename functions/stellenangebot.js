@@ -15,7 +15,7 @@ const dateOnly = value => {
 
 const page = (job, url) => {
   const title = String(job.title || "Stellenangebot").trim();
-  const seoTitleBase = title.split(/\\s+/).reduce((acc, word) => {
+  const seoTitleBase = title.split(/\s+/).reduce((acc, word) => {
     const next = [acc, word].filter(Boolean).join(" ");
     return next.length <= 39 ? next : acc;
   }, "");
