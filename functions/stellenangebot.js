@@ -33,6 +33,12 @@ const page = (job, url) => {
     datePosted: posted,
     dateModified: modified,
     employmentType: "PART_TIME",
+    url,
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": url
+    },
+    directApply: true,
     hiringOrganization: {
       "@type": "Organization",
       name: "Lina Online Shop",
@@ -41,7 +47,7 @@ const page = (job, url) => {
     jobLocationType: "TELECOMMUTE",
     applicantLocationRequirements: {
       "@type": "Country",
-      name: "DE"
+      name: "Germany"
     },
     identifier: {
       "@type": "PropertyValue",
