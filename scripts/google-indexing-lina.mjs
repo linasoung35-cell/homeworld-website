@@ -16,14 +16,61 @@ if (!account.client_email || !account.private_key) throw new Error("Google servi
 
 const auth = new google.auth.GoogleAuth({
   credentials: account,
-  scopes: ["https://www.googleapis.com/auth/indexing"]
+  scopes: [
+    "https://www.googleapis.com/auth/indexing",
+    "https://www.googleapis.com/auth/webmasters.readonly"
+  ]
 });
 const indexing = google.indexing({ version: "v3", auth });
+const webmasters = google.webmasters({ version: "v3", auth });
 
 const response = await fetch(API, { headers: { accept: "application/json" }, cache: "no-store" });
 if (!response.ok) throw new Error(`Lina Online Shop listings API returned HTTP ${response.status}`);
 const rows = await response.json();
 if (!Array.isArray(rows)) throw new Error("Lina listings API did not return an array.");
+
+// Read-only Search Console diagnostics for this portal's own property.
+try {
+  const { data: siteData } = await webmasters.sites.list();
+  const property = (siteData.siteEntry || []).find((entry) =>
+    String(entry.siteUrl || "").replace(/\/$/, "") === SITE.replace(/\/$/, "")
+  );
+  if (!property) {
+    console.warn("SEARCH_CONSOLE_PROPERTY: NOT ACCESSIBLE to the Lina portal indexing service account.");
+  } else {
+    console.log("SEARCH_CONSOLE_PROPERTY:", JSON.stringify({
+      siteUrl: property.siteUrl,
+      permissionLevel: property.permissionLevel || "unknown"
+    }));
+    try {
+      const { data: sitemapData } = await webmasters.sitemaps.list({ siteUrl: property.siteUrl });
+      const sitemapEntry = (sitemapData.sitemap || []).find((entry) =>
+        String(entry.path || "").replace(/\/$/, "") === (SITE + "/sitemap.xml").replace(/\/$/, "")
+      );
+      if (!sitemapEntry) {
+        console.warn("SEARCH_CONSOLE_SITEMAP: /sitemap.xml is not listed for the Lina portal property.");
+      } else {
+        console.log("SEARCH_CONSOLE_SITEMAP:", JSON.stringify({
+          path: sitemapEntry.path,
+          lastSubmitted: sitemapEntry.lastSubmitted || null,
+          lastDownloaded: sitemapEntry.lastDownloaded || null,
+          isPending: sitemapEntry.isPending ?? null,
+          errors: sitemapEntry.errors ?? null,
+          warnings: sitemapEntry.warnings ?? null,
+          contents: (sitemapEntry.contents || []).map((item) => ({
+            type: item.type,
+            submitted: item.submitted,
+            indexed: item.indexed
+          }))
+        }));
+      }
+    } catch (error) {
+      console.warn("SEARCH_CONSOLE_SITEMAP_READ_FAILED:", error.response?.status || "", error.message);
+    }
+  }
+} catch (error) {
+  console.warn("SEARCH_CONSOLE_PROPERTY_READ_FAILED:", error.response?.status || "", error.message);
+}
 
 const statePath = "indexing-state-lina.json";
 let previous = {};
