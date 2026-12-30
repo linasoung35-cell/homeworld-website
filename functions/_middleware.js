@@ -28,7 +28,7 @@ export async function onRequest(context) {
       await context.env.DB.prepare("CREATE TABLE IF NOT EXISTS job_page_views (page_key TEXT PRIMARY KEY, views INTEGER NOT NULL DEFAULT 0)").run();
       const { results = [] } = await context.env.DB.prepare("SELECT j.id, j.title, j.company, j.location, COALESCE(v.views,0) AS views FROM jobs j LEFT JOIN job_page_views v ON v.page_key = 'job:' || j.id WHERE j.status = 'approved' ORDER BY j.created_at DESC LIMIT 100").all();
       for (const job of results) {
-        items.push('<li><a href="/stellenangebot/' + encodeURIComponent(job.id) + '">' + esc(job.title) + '</a> – ' + esc(job.company) + ' · ' + esc(job.location) + ' · Aufrufe: ' + Number(job.views || 0).toLocaleString('de-DE') + '</li>');
+        items.push('<li><a href="/stellenangebot/' + encodeURIComponent(job.id) + '">' + esc(job.title) + '</a> – ' + 'Homeworld Jobs' + ' · ' + esc(job.location) + ' · Aufrufe: ' + Number(job.views || 0).toLocaleString('de-DE') + '</li>');
       }
     } catch (error) {
       // Static listings remain available if the database is temporarily unavailable.
