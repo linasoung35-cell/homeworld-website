@@ -6,6 +6,16 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
 
 const plain = value => String(value ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
+const schemaEmploymentType = value => {
+  const type = String(value || "").toLowerCase();
+  if (/vollzeit|full[ -]?time/.test(type)) return "FULL_TIME";
+  if (/freie mitarbeit|freiberuf|freelance|selbstständig|selbststaendig|contractor/.test(type)) return "CONTRACTOR";
+  if (/ausbildung|praktikum|internship/.test(type)) return "INTERN";
+  if (/minijob|teilzeit|part[ -]?time/.test(type)) return "PART_TIME";
+  if (/befristet|temporary/.test(type)) return "TEMPORARY";
+  return "OTHER";
+};
+
 const dateOnly = value => {
   if (!value) return new Date().toISOString().slice(0, 10);
   const normalized = String(value).replace(" ", "T");
@@ -37,7 +47,7 @@ const page = (job, url) => {
     description: description || title,
     datePosted: posted,
     dateModified: modified,
-    employmentType: "PART_TIME",
+    employmentType: schemaEmploymentType(job.employment_type),
     url,
     mainEntityOfPage: {
       "@type": "WebPage",
