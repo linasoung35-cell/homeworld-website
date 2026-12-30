@@ -30,9 +30,13 @@ if (!account.client_email || !account.private_key) throw new Error("Service-acco
 if (account.client_email !== "homeworld-indexing@homeworld-jobs.iam.gserviceaccount.com") throw new Error("Wrong service account: Homeworld indexing must use homeworld-indexing@homeworld-jobs.iam.gserviceaccount.com.");
 const auth = new google.auth.GoogleAuth({
   credentials: account,
-  scopes: ["https://www.googleapis.com/auth/indexing"],
+  scopes: [
+    "https://www.googleapis.com/auth/indexing",
+    "https://www.googleapis.com/auth/webmasters.readonly"
+  ],
 });
 const indexing = google.indexing({ version: "v3", auth });
+const webmasters = google.webmasters({ version: "v3", auth });
 
 // The live sitemap is generated from the same D1 approved-listings table as the site.
 const sitemapResponse = await fetch(SITE + "/sitemap.xml", { headers: { accept: "application/xml" } });
@@ -58,6 +62,50 @@ if (numericCount !== expectedApprovedCount) {
 if (!urls.some((url) => url.endsWith("/online-angebotsbetreuung")) ||
     !urls.some((url) => url.endsWith("/verkaufsbetreuung-flexibel"))) {
   throw new Error("Sitemap is missing one or more fixed Homeworld job pages");
+}
+
+// Read-only Search Console diagnostics: confirm the property and sitemap status.
+// This does not submit repeatedly or claim that a sitemap download means indexing.
+try {
+  const { data: siteData } = await webmasters.sites.list();
+  const property = (siteData.siteEntry || []).find((entry) =>
+    String(entry.siteUrl || "").replace(/\\/$/, "") === SITE.replace(/\\/$/, "")
+  );
+  if (!property) {
+    console.warn("SEARCH_CONSOLE_PROPERTY: NOT ACCESSIBLE to the Homeworld indexing service account.");
+  } else {
+    console.log("SEARCH_CONSOLE_PROPERTY:", JSON.stringify({
+      siteUrl: property.siteUrl,
+      permissionLevel: property.permissionLevel || "unknown"
+    }));
+    try {
+      const { data: sitemapData } = await webmasters.sitemaps.list({ siteUrl: property.siteUrl });
+      const sitemapEntry = (sitemapData.sitemap || []).find((entry) =>
+        String(entry.path || "").replace(/\\/$/, "") === (SITE + "/sitemap.xml").replace(/\\/$/, "")
+      );
+      if (!sitemapEntry) {
+        console.warn("SEARCH_CONSOLE_SITEMAP: /sitemap.xml is not listed for the Homeworld property.");
+      } else {
+        console.log("SEARCH_CONSOLE_SITEMAP:", JSON.stringify({
+          path: sitemapEntry.path,
+          lastSubmitted: sitemapEntry.lastSubmitted || null,
+          lastDownloaded: sitemapEntry.lastDownloaded || null,
+          isPending: sitemapEntry.isPending ?? null,
+          errors: sitemapEntry.errors ?? null,
+          warnings: sitemapEntry.warnings ?? null,
+          contents: (sitemapEntry.contents || []).map((item) => ({
+            type: item.type,
+            submitted: item.submitted,
+            indexed: item.indexed
+          }))
+        }));
+      }
+    } catch (error) {
+      console.warn("SEARCH_CONSOLE_SITEMAP_READ_FAILED:", error.response?.status || "", error.message);
+    }
+  }
+} catch (error) {
+  console.warn("SEARCH_CONSOLE_PROPERTY_READ_FAILED:", error.response?.status || "", error.message);
 }
 
 // Fetch every listed job page before sending notifications or removing old URLs from state.
