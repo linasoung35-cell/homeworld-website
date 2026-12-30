@@ -7,6 +7,7 @@ export async function onRequest({ env }) {
   const base = "https://lina-online-shop-stellenportal.pages.dev";
   const urls = [
     `<url><loc>${base}/</loc></url>`,
+    `<url><loc>${base}/stellenangebote</loc></url>`,
     ...(rows.results || []).map(row => {
       const loc = `${base}/stellenangebot?id=${encodeURIComponent(row.id)}`;
       const modified = row.updated_at ? `<lastmod>${new Date(row.updated_at.replace(" ", "T") + "Z").toISOString()}</lastmod>` : "";
