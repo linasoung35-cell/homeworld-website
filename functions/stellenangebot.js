@@ -120,7 +120,7 @@ h2{font-size:23px;margin:0 0 12px;color:var(--gold2)}p{color:var(--muted)}
 <div class="facts">${facts}</div>
 <section class="card">
 <h2>Interesse?</h2>
-<p>Wir freuen uns auf deine Nachricht. Bitte stelle dich kurz vor und teile uns mit, warum die Tätigkeit für dich interessant ist.</p>
+<p>Wir freuen uns auf Ihre Nachricht. Bitte stellen Sie sich kurz vor und teilen Sie uns mit, warum die Tätigkeit für Sie interessant ist.</p>
 <p><a class="apply" href="mailto:lina.soung35@gmail.com?subject=${encodeURIComponent("Bewerbung – " + title)}">Jetzt per E-Mail bewerben</a></p>
 <p class="small">Arbeitgeber: Lina Online Shop · Deutschland · 100 % Remote</p>
 </section>
