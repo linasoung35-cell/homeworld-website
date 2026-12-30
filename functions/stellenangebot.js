@@ -130,7 +130,7 @@ export async function onRequest({ request, env }) {
   if (!id) {
     const first = await env.DB.prepare("SELECT id FROM listings WHERE status = 'published' ORDER BY created_at DESC, id DESC LIMIT 1").first();
     if (!first) return new Response("Stellenangebot nicht gefunden", { status: 404 });
-    return Response.redirect(requestUrl.origin + "/stellenangebot?id=" + encodeURIComponent(first.id), 302);
+    id = String(first.id);
   }
   if (!/^\d+$/.test(id)) return new Response("Stellenangebot nicht gefunden", { status: 404 });
   const job = await env.DB.prepare("SELECT * FROM listings WHERE id = ? AND status = 'published'").bind(id).first();
