@@ -69,7 +69,7 @@ if (!urls.some((url) => url.endsWith("/online-angebotsbetreuung")) ||
 try {
   const { data: siteData } = await webmasters.sites.list();
   const property = (siteData.siteEntry || []).find((entry) =>
-    String(entry.siteUrl || "").replace(/\\/$/, "") === SITE.replace(/\\/$/, "")
+    String(entry.siteUrl || "").replace(/\/$/, "") === SITE.replace(/\/$/, "")
   );
   if (!property) {
     console.warn("SEARCH_CONSOLE_PROPERTY: NOT ACCESSIBLE to the Homeworld indexing service account.");
@@ -81,7 +81,7 @@ try {
     try {
       const { data: sitemapData } = await webmasters.sitemaps.list({ siteUrl: property.siteUrl });
       const sitemapEntry = (sitemapData.sitemap || []).find((entry) =>
-        String(entry.path || "").replace(/\\/$/, "") === (SITE + "/sitemap.xml").replace(/\\/$/, "")
+        String(entry.path || "").replace(/\/$/, "") === (SITE + "/sitemap.xml").replace(/\/$/, "")
       );
       if (!sitemapEntry) {
         console.warn("SEARCH_CONSOLE_SITEMAP: /sitemap.xml is not listed for the Homeworld property.");
