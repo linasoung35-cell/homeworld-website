@@ -13,7 +13,7 @@ export async function onRequestGet({request,env}) {
   const cards=jobs.map(j=>{
     const url="/stellenangebot/"+encodeURIComponent(j.id);
     const summary=String(j.description||"").replace(/\s+/g," ").trim().slice(0,240);
-    return '<article class="job"><h2><a href="'+url+'">'+esc(j.title)+'</a></h2><p class="meta">'+esc(j.company)+' · '+esc(j.location)+'</p><p class="meta">'+esc(j.employment_type)+' · '+esc(j.workplace)+'</p>'+(summary?'<p>'+esc(summary)+(summary.length>=240?'…':'')+'</p>':'')+'<p><a class="more" href="'+url+'">Stellenanzeige ansehen →</a></p></article>';
+    return '<article class="job"><h2><a href="'+url+'">'+esc(j.title)+'</a></h2><p class="meta">'+esc('Homeworld Jobs')+' · '+esc(j.location)+'</p><p class="meta">'+esc(j.employment_type)+' · '+esc(j.workplace)+'</p>'+(summary?'<p>'+esc(summary)+(summary.length>=240?'…':'')+'</p>':'')+'<p><a class="more" href="'+url+'">Stellenanzeige ansehen →</a></p></article>';
   }).join("\n");
   const fixedLinks=[
     '<li><a href="/stellenangebot/online-angebotsbetreuung">Online-Angebotsbetreuung</a></li>',
