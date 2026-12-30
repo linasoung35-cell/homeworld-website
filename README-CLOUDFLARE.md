@@ -31,6 +31,6 @@ The production branch is `main` and is connected to the Cloudflare Pages project
 
 ## Google Indexing API
 
-- Add the encrypted Production secret `GOOGLE_SERVICE_ACCOUNT_JSON` in Cloudflare Pages. Its value must be the complete JSON key file for the `homeworld-indexing` service account; never commit the JSON key to Git.
+- Add the encrypted Production secret `GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON` in Cloudflare Pages. Its value must be the complete JSON key file for the `homeworld-indexing` service account; never commit the JSON key to Git.
 - Add `homeworld-indexing@homeworld-jobs.iam.gserviceaccount.com` as an owner of the verified `https://homeworld-jobs.pages.dev/` Search Console property.
 - Redeploy after configuring the secret. Approved job URLs are then submitted to Google and IndexNow when approved, updated, or deleted. Google submission requests recrawling and does not guarantee indexing.
